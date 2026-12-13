@@ -11,7 +11,11 @@
 body{--pad:4.8vw;--night:#10233a;--blue:#1244bd;--fire:#ac341e;--paper:#fffdf7;--edge:rgba(18,43,62,.24);font:clamp(14px,1.16vw,24px)/1.5 'Microsoft YaHei UI','PingFang SC',sans-serif;color:var(--night);font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 h1,h2,h3,p{margin:0}
-canvas,main,#wash{position:absolute;inset:0;width:100%;height:100%}
+body{background:#0a1019}
+main,#wash{position:absolute;inset:0;width:100%;height:100%}
+main{overflow:hidden}
+#picture,#ink{position:absolute;left:var(--frame-left,0);top:var(--frame-top,0);width:var(--frame-width,100%);height:var(--frame-height,100%)}
+#touchStart{display:none}
 #picture{pointer-events:none}#ink{touch-action:none;cursor:pointer}
 #subtitle,#wash,#notes,#notice,#rail,#tooltip{pointer-events:none}
 button,select,input{font:inherit;letter-spacing:inherit;color:inherit;outline-offset:4px;cursor:pointer;accent-color:var(--blue)}
@@ -144,7 +148,71 @@ body[data-graphics="canvas"] [data-act="boat-follow"],body[data-graphics="canvas
 body:not(.active):not(.transit) #turn:not(:focus-within):not(:hover){opacity:0}
 #wprogress{display:none}#wclock{width:3.6em;text-align:right}#wcount{min-width:7em}#wideTime{width:15vw}#pos{padding:.37em .63em;color:#fff;background:#10243ca6;border-radius:1em}#rail{opacity:0}body.active #rail{opacity:.67}
 .campusDock select{width:14em}#content .book{grid-template-columns:repeat(3,minmax(0,1fr));font-size:.91em}@media(max-width:800px){#content .book{grid-template-columns:1fr 1fr}}
-@media(pointer:coarse){body:not(.active):not(.transit) #actions>*:not(:hover){pointer-events:auto;opacity:1}}
+/* 竖屏将操作放进画框外的留白，保留横版原有构图。 */
+body.roomy #tools,body.roomy #turn,body.roomy #touchStart{
+  left:50%;transform:translateX(-50%);right:auto;width:max-content;max-width:98vw;
+  color:#e4edf8;align-items:center;justify-content:center;
+}
+body.roomy #tools{
+  top:auto;bottom:calc(100% - var(--frame-top) + 18px);padding:.2em .42em;
+  background:#182431;border:1px solid #ffffff14;flex-wrap:wrap;font-size:clamp(11px,3.4vw,15px);gap:0
+}
+body.roomy #tools button{min-height:36px;padding:.3em .54em}
+body.roomy #tools button:last-child{min-width:30px}
+body.roomy #turn{bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:14px;gap:12px}
+body.roomy #turn button{width:42px;height:42px;color:white;background:#1b2c40}
+body.roomy #pos{display:block;color:#bbcce0;background:transparent}
+body.roomy:not(.transit) #tools,body.roomy:not(.transit) #turn{opacity:1!important}
+body.roomy #actions{
+  top:calc(var(--frame-top) + var(--frame-height));bottom:calc(64px + env(safe-area-inset-bottom,0px));
+  display:flex;align-content:flex-start;justify-content:center;gap:7px;flex-wrap:wrap;
+  padding:clamp(7px,2vh,18px) 6px 5px;overflow:auto
+}
+body.roomy #actions:empty{display:none}
+body.roomy:not(.transit) #actions:not(:empty),body.roomy:not(.transit) #actions>*{opacity:1!important;pointer-events:auto!important}
+body.roomy #actions :is(.dock,.stack,.movie){
+  position:static;display:flex;flex-direction:row;align-items:center;justify-content:center;max-width:100%;
+  flex-wrap:wrap;color:#e7effa;background:transparent;box-shadow:none;backdrop-filter:none;
+  font-size:clamp(12px,3.3vw,15px);gap:6px;padding:0
+}
+body.roomy #actions :is(button,select){
+  min-height:34px;font-size:1em;background:#19293b;color:#eaf1fa;padding:.38em .66em
+}
+body.roomy #actions button.choice{background:#2461be!important}
+body.roomy #actions select{width:auto;max-width:68vw}
+body.roomy #actions .dock>i{display:none}
+body.roomy #actions input[type="range"]{width:40vw;max-width:300px}
+body.roomy #actions [data-act="next"]{color:#b5d8ff}
+body.roomy #notice{max-width:90vw;width:max-content;text-align:center}
+body.roomy #notes{bottom:auto;top:calc(var(--frame-top) + var(--frame-height) + 5px);max-height:calc(var(--frame-top) - 74px);overflow:auto;pointer-events:auto}
+@media(pointer:coarse),(max-width:640px){
+  body.roomy[data-scene="-2"]:not(.transit) #touchStart{display:flex;position:absolute;top:calc(var(--frame-top) + var(--frame-height) + 24px);background:#1b2c40;border-radius:25px;height:44px;gap:10px;padding:0 22px}
+  #touchStart::before{content:"";border:6px solid transparent;border-left:9px solid #c5e0ff;border-right:0}
+  #content .book button{white-space:normal;font-size:1em;gap:.42em;line-height:1.4}
+  #content .parts button{white-space:normal}
+}
+@media(pointer:coarse) and (orientation:landscape){
+  body:not(.active):not(.transit) #actions>*:not(:focus-within){opacity:0;pointer-events:none}
+  body:not(.active) #turn,body:not(.active) #tools{opacity:0}
+  body.wings #tools,body.wings #turn{
+    flex-direction:column;top:50%;bottom:auto;transform:translateY(-50%);
+    font-size:12px;color:#e4edf8;opacity:1;background:none;box-shadow:none;backdrop-filter:none;padding:0
+  }
+  body.wings #tools{left:calc(var(--frame-left) / 2);right:auto;transform:translate(-50%,-50%);gap:1px}
+  body.wings #tools button{min-height:min(11vh,42px);padding:.28em .45em}
+  body.wings #tools button:hover{background:#1b2c40}
+  body.wings #turn{right:calc(var(--frame-left) / 2);transform:translate(50%,-50%)}
+  body.wings:not(.transit) #turn{opacity:1!important}
+  body.wings #pos{display:block;white-space:nowrap;font-size:11px;background:transparent}
+  body.wings #turn button{color:white;background:#1b2c40;width:40px;height:40px}
+  body.wings #actions .stack{right:calc(var(--frame-left) + 5px)}
+  body.wings #actions :is(.movie,.dock){left:calc(var(--frame-left) + 5px);max-width:calc(var(--frame-width) - 10px)}
+  body.wings #actions :is(.movie,.dock,.stack){font-size:11px}
+}
+@media(max-height:610px){
+  body.roomy #actions{padding-block:5px}
+  body.roomy #actions :is(button,select){min-height:32px}
+}
 
 </style>
 <!-- Three.js
@@ -196,6 +264,7 @@ THE SOFTWARE.
     <span id="pos"></span>
     <button data-act="next" id="advance" aria-label="下一镜">→</button>
   </nav>
+  <button id="touchStart" data-act="next">开始放映</button>
   <div id="rail"><div></div></div>
 </main>
 <dialog id="modal"><header><h2 id="mt"></h2><button aria-label="关闭" data-act="close">×</button></header><section id="content"></section></dialog>
@@ -1947,7 +2016,13 @@ globalThis.Story=(()=>{
   const keys=[-2,-1,0,0.2,1,2,2.6,4,4.5,4.84,5,6,7,8,9,9.46,10,10.3,10.45,10.6,10.75,10.9,11];
   const titles=["校园停水了","平均值漏掉了谁","最后一栋等多久","两人怎样送完六箱水","为什么要做暴雨预案","两所大学的送水经历","穿过良乡校区","路断了，骑手知道吗","一条封路消息值多少时间","就近送，还是一起排","先分好六箱水","请老师封一条路","谁空闲谁送最近一趟","把两人的任务一起排","最后一栋少等多久","送齐更快，谁却多等了","每次封一条路，试三十二次","四个食堂，六人送二十六箱","全校就近送","全校一起排","备货放错了怎么办","没有路的六栋楼","下一步，去楼下验证"];
   const idx=n=>keys.indexOf(n),inAtlas=n=>n===2.6||n>10&&n<11;
-  return {keys,idx,inAtlas,extra,titles};
+  // 各镜共用横向画幅。保留亚像素，旋转屏幕只改变画框，不改变相机取景。
+  const aspect=16/9;
+  function fit(viewWidth,viewHeight){
+    const width=Math.min(viewWidth,viewHeight*aspect),height=width/aspect;
+    return {width,height,left:(viewWidth-width)/2,top:(viewHeight-height)/2};
+  }
+  return {keys,idx,inAtlas,extra,titles,aspect,fit};
 })();
 
 </script>
@@ -2485,7 +2560,7 @@ globalThis.makeSculpture=function(T,state){
   }
   function sea(scene,p,end){
     const [n,q]=frame(p);
-    const k=Math.min(1,innerWidth/innerHeight/1.74);
+    const k=Math.min(1,Story.aspect/1.74);
     if(!end&&n===0){
       write(scene,'平均 10 分钟','ink',-1.396*k,1.00,-.19,.159*k,.187,.047,q);
       write(scene,'最后一栋','ink',-1.391*k,.566,-.09,.281*k,.16,.105,q);
@@ -2502,7 +2577,7 @@ globalThis.makeSculpture=function(T,state){
   function earth(world,p){
     const [n,q]=frame(p);
     if(n===1){
-      const k=Math.min(1,innerWidth/innerHeight/1.74);
+      const k=Math.min(1,Story.aspect/1.74);
       write(world.scene,'厄尔尼诺','ivory',-1.983*k,.118,-.18,.285*k,.48,.017,q);
       write(world.scene,'赤道太平洋海水异常变暖','gold',-1.93*k,-.194,-.18,.098*k,.39,.044,q);
       write(world.scene,'降雨风险因地而异','ice',-1.94*k,-.369,-.18,.088*k,.39,.044,q);
@@ -2666,7 +2741,7 @@ globalThis.makeVista=function(T,s,renderer,camera,tide,look,type){
       el=lerp(el,gate?.255:.493,focus);az=lerp(az,(gate?-.165:-.4)+.116*Math.sin(t*.28),focus);u=lerp(u,.5,focus);v=lerp(v,.607,focus);
     }
     const g=w.view;
-    d*=Math.max(1,1.52/(innerWidth/innerHeight))/g.zoom;
+    d/=g.zoom;
     pose=[x+g.x,6+5*focus,z+g.z,d,g.flat?1.566:Math.min(1.56,Math.max(.215,el+g.tilt)),az+g.yaw,u,v];
     look(...pose);
   }
@@ -2834,7 +2909,7 @@ globalThis.makeVista=function(T,s,renderer,camera,tide,look,type){
     renderer.shadowMap.enabled=true;
     tide.water(scene,camera,t,{base:-11,scale:.0017,studio:.94,mirror:false,weather:Math.max(wet,night),night:Math.max(night,.33*wet)});
   }
-  function xy(v){const pt=v.clone().project(camera);return [(pt.x+1)*innerWidth*.5,(1-pt.y)*innerHeight*.5,pt.z]}
+  function xy(v){const pt=v.clone().project(camera);return [(pt.x+1)*s.frame.width*.5,(1-pt.y)*s.frame.height*.5,pt.z]}
   function hit(x,y){
     if(w.focus)return '';
     if(w.phase===10.75){
@@ -2847,8 +2922,12 @@ globalThis.makeVista=function(T,s,renderer,camera,tide,look,type){
       }
       return best;
     }
-    for(const {v,id} of w.targets){const [u,r,h]=xy(v);if(Math.abs(h)<1&&Math.abs(u-x)<38&&Math.abs(r-y)<15)return 'w-at-'+id}
-    return '';
+    let nearest='',distance=Infinity;
+    for(const {v,id} of w.targets){
+      const [u,r,h]=xy(v),d=Math.hypot(u-x,r-y);
+      if(Math.abs(h)<1&&Math.abs(u-x)<38&&Math.abs(r-y)<15&&d<distance){nearest='w-at-'+id;distance=d}
+    }
+    return nearest;
   }
   return {render,hit,get pose(){return pose}};
 };
@@ -6686,7 +6765,7 @@ globalThis.makePrologue = function makePrologue(T) {
     g.beginPath();g.moveTo(cx-w/2,y-280);g.lineTo(cx-w/2,y);g.lineTo(cx+w/2,y);g.stroke();
     text('假设每栋楼首次收到水的时间（分钟）',cx,841,24,400,'#858e97','center');
     g.fillStyle='#d5dbe1';g.fillRect(x,964,W-2*x,2);
-    text('空格继续',W-x,1012,23,400,'#9aa2ab','right');
+    text(globalThis.matchMedia?.('(pointer:coarse)').matches?'轻触画面继续':'空格继续',W-x,1012,23,400,'#9aa2ab','right');
   }
   // 鼠标为独立透明平面，移动时不重绘整页。箭头尖端是点击坐标。
   const icon=document.createElement('canvas');icon.width=icon.height=128;
@@ -9266,8 +9345,7 @@ globalThis.makeLesson=function(T,renderer,type,state){
   function render(which,t,opacity,age){
     const one=which===.2;
     intro.visible=one;plan.visible=which===4.84;comparison.visible=which===9.46;bg.material.uniforms.tick.value=t;
-    const fit=Math.max(1,1.74/(innerWidth/innerHeight));
-    cam.aspect=innerWidth/innerHeight;cam.position.set(.148*Math.sin(t*.48),.026*Math.sin(t*.4),fit*18+.35*(1-opacity));
+    cam.position.set(.148*Math.sin(t*.48),.026*Math.sin(t*.4),18+.35*(1-opacity));
     cam.lookAt(0,0,0);cam.updateProjectionMatrix();
     if(comparison.visible)contrast(opacity,age);
     else if(one){
@@ -9469,13 +9547,15 @@ globalThis.makeFilm=function(state){
     spray.instanceMatrix.needsUpdate=true;
   }
   const copy=new T.Vector3();
-  let w,h,ratio,detail,track=0,pan=0,weather=0;
+  const ratio=Story.aspect;
+  let w,h,track=0,pan=0,weather=0;
   function size(){
-    w=innerWidth;h=innerHeight;ratio=w/h;
-    detail=Math.min(devicePixelRatio,1.55,Math.sqrt(2600000/(w*h)));
+    w=state.frame.width;h=state.frame.height;
+    // 窄屏留白不进帧缓冲，优先把像素预算给小字和地图细节。
+    const detail=Math.min(devicePixelRatio,w<960?3:1.55,Math.sqrt(2600000/(w*h)));
     renderer.setPixelRatio(detail);renderer.setSize(w,h,false);
   }
-  size();window.addEventListener('resize',size);
+  size();
   function look(x,y,z,dist,el,az,u=.5,v=.5){
     const r=dist*Math.cos(el);
     camera.position.set(x+Math.sin(az)*r,y+Math.sin(el)*dist,z+Math.cos(az)*r);
@@ -9760,10 +9840,9 @@ globalThis.makeFilm=function(state){
     return [(copy.x+1)*w/2,(1-copy.y)*h/2,copy.z];
   }
   function stop(){
-    window.removeEventListener('resize',size);
     renderer.dispose();
   }
-  return {render,project,actors,chart,renderer,vista,stop,get pose(){return lastPose}};
+  return {render,project,actors,chart,renderer,vista,stop,resize:size,get pose(){return lastPose}};
 };
 
 </script>
@@ -10164,7 +10243,7 @@ globalThis.makeFlatFilm=function(s){
     return items.find(([a,b,w,h])=>u>=a&&u<=a+w&&v>=b&&v<=b+h)?.[4]||routes.hit(u,v);
   }
   function render(p,time,dt,f=1){
-    const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,1.6,Math.sqrt(2400000/(w*h)));
+    const {width:w,height:h}=s.frame,dpr=Math.min(devicePixelRatio||1,w<960?3:1.6,Math.sqrt(2400000/(w*h)));
     const cw=Math.max(1,Math.round(w*dpr)),ch=Math.max(1,Math.round(h*dpr));
     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
     scale=Math.min(w/W,h/H);ox=(w-W*scale)/2;oy=(h-H*scale)/2;
@@ -10520,6 +10599,20 @@ globalThis.createLedger=function(state,notify){
   }
   const boat=s.boat=makeRegatta(),afloat=()=>s.step===4.5;
   const music=makeScore(),modal=$('modal'),canvas=$('ink');
+  function fitScreen(){
+    const vv=globalThis.visualViewport,root=document.documentElement;
+    // 横屏转回竖屏时，旧帧可能短暂撑宽 visualViewport。以布局视口为上限，避免二次缩放。
+    const width=Math.max(1,Math.min(root?.clientWidth||innerWidth,vv?.width||innerWidth));
+    const height=Math.max(1,Math.min(root?.clientHeight||innerHeight,vv?.height||innerHeight));
+    const box=Story.fit(width,height);
+    if(s.frame&&Object.keys(box).every(k=>box[k]===s.frame[k])&&s.dpr===devicePixelRatio)return false;
+    s.frame=box;s.dpr=devicePixelRatio;
+    for(const [key,value] of Object.entries(box))body.style.setProperty('--frame-'+key,value+'px');
+    body.classList.toggle('roomy',box.top>=135);
+    body.classList.toggle('wings',box.left>=58&&box.height>=300);
+    return true;
+  }
+  fitScreen();
   // 不识别品牌。先用本机 WebGL，失败或放映中丢失图形上下文时保留本轮演示。
   let film;
   try{film=makeFilm(s);body.dataset.graphics='webgl'}
@@ -10727,7 +10820,10 @@ globalThis.createLedger=function(state,notify){
     else if(key==='sky'){s.follow=-2;s.view=nw()}
     text.update();if(wideRace())w.tick();
   }
-  document.addEventListener('pointerdown',sound,true);
+  document.addEventListener('pointerdown',e=>{
+    sound();
+    if(e?.pointerType==='touch')show();
+  },true);
   document.addEventListener('visibilitychange',()=>{last=0;mute()});
   document.addEventListener('click',e=>{
     const b=e.target.closest('button[data-act]');
@@ -10776,10 +10872,14 @@ globalThis.createLedger=function(state,notify){
   };
   function hit(x,y){
     if(!film||p!==s.step)return null;
+    // 触点来自窗口，三维投影与二维路线图使用画框内坐标。浮动提示仍按窗口定位。
+    const {left,top,width,height}=s.frame;
+    x-=left;y-=top;
+    if(x<0||x>width||y<0||y>height)return null;
     if(s.flat)return film.hit(x,y);
     if(atlas())return film.vista?.hit(x,y)||'';
     const proj=film.project;
-    let match=null,min=clamp(innerHeight/48,10,22);
+    let match=null,min=clamp(height/48,10,22);
     if(s.step===6)for(const {e,a,b} of film.actors.lines){
       const d=distance(proj(a),proj(b),x,y);
       if(d<min){min=d;match=e}
@@ -10817,8 +10917,8 @@ globalThis.createLedger=function(state,notify){
   canvas.addEventListener('pointermove',e=>{
     const x=e.clientX,y=e.clientY;
     if(drag){
-      const u=(x-drag.x)/innerHeight,v=(y-drag.y)/innerHeight,o=drag.view,g=view();
-      if(Math.hypot(u,v)*innerHeight>5)drag.moved=true;
+      const u=(x-drag.x)/s.frame.height,v=(y-drag.y)/s.frame.height,o=drag.view,g=view();
+      if(Math.hypot(x-drag.x,y-drag.y)>5)drag.moved=true;
       if(!drag.moved)return;
       if(drag.globe&&s.globe){
         const d=drag.globe; s.globe.lon=d.lon-u*112/d.zoom;s.globe.lat=clamp(d.lat+v*112/d.zoom,-87,87);return;
@@ -10877,12 +10977,16 @@ globalThis.createLedger=function(state,notify){
     g.zoom=clamp(g.zoom*Math.exp(-e.deltaY*.00105),atlas()?.55:.69,atlas()?18:6.5);
     if(race()&&s.follow!==-2){s.follow=-2;text.update()}
   },{passive:false});
-  // 暂停时改变投影分辨率，只重画原来的那一帧。
-  addEventListener('resize',()=>{
-    if(!film||(!paused&&!modal.open))return;
+  // 包括手机地址栏收放和全屏。暂停时重绘当前帧，保持播放进度和用户选择。
+  function resize(){
+    if(!fitScreen())return;
+    drag=null;clearHover();film.resize?.();
+    if(!paused&&!modal.open)return;
     const meta=film.render(p,world,0);
     if(switched)text.animate(Number($('actions').style.opacity),meta);
-  });
+  }
+  addEventListener('resize',resize);
+  globalThis.visualViewport?.addEventListener('resize',resize);
   function tick(now){
     // 避免高刷新率屏幕在静态白底议程上反复满速渲染。
     const budget=p===s.step&&s.step===-2?85:p===s.step&&s.step===-1?38:s.flat?31:13.5;
