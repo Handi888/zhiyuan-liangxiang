@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f7f5">
+<title>智援 · 配送规划器</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--text:#163734;--muted:#536b66;--line:#dde6e1;--green:#05745e;--light:#e5f5ed;--gap:clamp(12px,1.18vw,22px);--pad:clamp(15px,1.42vw,27px);--radius:19px;font:15px/1.5 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--text);font-variant-numeric:tabular-nums}
+body{margin:0;background:#f3f6f4;min-height:690px;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer,.sectionHead,.mapTop,.stock,.desc,h3,nav,h1,.key,.key span,.stats,.riderName,#compass{display:flex;align-items:center}
+header,footer,.sectionHead,.stock,.desc,.mapTop{justify-content:space-between}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;background:none;border:0;border-radius:9px;padding:0;transition:background .15s,color .15s}
+button:hover:not(:disabled){background-color:#eef3f0}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{cursor:default;opacity:.48}
+:focus-visible{outline:3px solid #3e91ed;outline-offset:2px}
+header{background:white;padding:0 calc(1.5 * var(--gap));height:76px;border-bottom:1px solid var(--line);position:relative}
+h1,h2,h3,p{margin:0}
+h1{gap:10px;font-size:24px;letter-spacing:.04em;line-height:1.2}
+h1 span{font-size:17px;font-weight:600;border-left:1px solid #d0ded6;padding-left:15px;margin-left:5px}
+h2{font-size:18px;font-weight:700;letter-spacing:.02em}
+h3{font-size:15px;gap:9px;margin-bottom:12px}
+small,.hint,.desc,.live,footer{font-size:13px;font-weight:400;color:var(--muted)}
+small{line-height:1.35}
+nav{gap:10px}
+nav button{height:39px;padding:0 16px;font-size:14px}
+nav button:first-child{color:var(--muted);padding:0 10px}
+button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.outline{border:1px solid #cad8d2}
+button.primary,button.primary:hover:not(:disabled){background:var(--green);color:white}
+button.primary:hover:not(:disabled){background:#005f4c}
+.switch{display:flex;align-items:stretch;border-radius:12px;padding:4px;background:#edf2ef}
+.switch button{height:34px;color:#536b65;font-size:14px;flex:1}
+.switch button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 5px #0f342a20}
+#scopes{width:248px;position:absolute;left:50%;transform:translateX(-50%)}
+main{width:100%;display:grid;grid-template-columns:clamp(246px,20.4vw,350px) minmax(0,1fr) clamp(298px,24.5vw,420px);gap:var(--gap);padding:var(--gap) calc(1.5 * var(--gap)) 0;max-width:2060px;margin:0 auto}
+.pane,#cartography{border-radius:var(--radius);border:1px solid var(--line);background:#fff;overflow:hidden;box-shadow:0 2px 5px #182f2a04;min-width:0}
+#inputs,#list,.demands{scrollbar-width:thin;scrollbar-color:#bfd0c8 transparent;overscroll-behavior:contain}
+#inputs{padding:var(--pad);overflow-y:auto}
+.live{color:var(--green)}
+.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#149974;margin:0 6px 1px 0}
+#inputs section{padding-top:18px}
+#inputs section+section{margin-top:18px;border-top:1px solid var(--line)}
+.warning{color:#a13825}
+.good{color:#08755b}
+.stock{font-size:14px;min-height:36px;margin:7px 0}
+.stepper{border:1px solid #d6e1db;border-radius:9px;display:grid;grid-template-columns:32px 38px 32px}
+.stepper button{font-size:19px;font-weight:400;color:var(--green);line-height:1;min-height:32px}
+input[type=number]{appearance:textfield;min-width:0;border:0;font-size:16px;font-weight:650;text-align:center;background:#f6f8f7}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.presets,.demands,.compare{display:grid;gap:7px}
+.presets{margin-top:12px;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.presets button{background:#f0f4f2;min-height:31px;font-size:12px;color:#365e54}
+.presets button:hover:not(:disabled){background:#dcebe4}
+.link{color:var(--green);margin-left:auto;font-size:13px;padding:2px 3px}
+.demands{grid-template-columns:1fr 1fr;max-height:185px;overflow-y:auto}
+.demands button{color:#59706b;border:1px solid var(--line);font-size:14px;height:34px;gap:7px;font-weight:500}
+.demands button:before{content:"";width:13px;height:13px;border:1px solid #c0d1c9;border-radius:4px;line-height:13px;font-size:12px;color:white}
+.demands button[aria-pressed=true]{background:#eaf7f0;border-color:#c3e6d7;color:#036952}
+.demands button[aria-pressed=true]:before{content:"✓";background:#098269;border-color:transparent}
+select{display:block;width:100%;height:36px;border:1px solid #cfddd5;background:white;font-size:14px;border-radius:9px;padding:0 7px;margin-top:9px}
+.roads h3{margin-bottom:4px}
+.closures{display:flex;flex-wrap:wrap;gap:5px}
+.closures:not(:empty){margin-top:8px}
+.closures button{font-size:12px;padding:4px 9px;background:#fff0eb;color:#a3352a;white-space:normal}
+.closures button b{font-size:16px;line-height:1}
+.workspace{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;gap:var(--gap)}
+#cartography{position:relative;background-color:#eaf1eb;border-color:#d7e2da;background-image:radial-gradient(#c6d6cc77 .7px,transparent .9px);background-size:19px 19px}
+#map{position:absolute;inset:41px 0 38px;overflow:hidden;user-select:none;touch-action:none}
+#map>svg{width:100%;height:100%;display:block;font-weight:700}
+#map [data-road],#map [data-trip],#map [data-dorm],#map [data-depot]{cursor:pointer}
+#map g[data-road]:hover>path[stroke="transparent"]{stroke:#e48a6d;stroke-opacity:.36}
+#map g[data-trip]:hover text{text-decoration:underline}
+.mapTop{position:absolute;top:14px;left:var(--pad);right:var(--pad);font-size:14px;color:#345749;pointer-events:none;z-index:1}
+#compass{font-size:12px;gap:6px}
+.key{gap:15px;position:absolute;bottom:13px;left:var(--pad);font-size:12px;color:#3c534e}
+.key span{gap:5px}
+.key i{height:10px;width:10px;border-radius:3px;background:var(--green)}
+.key span:nth-child(2) i{border-radius:50%;border:2px solid #3167b6;background:white}
+.key span:nth-child(3) i{height:3px;width:15px;background:#c13a37}
+.zoom{position:absolute;right:14px;bottom:14px;display:grid;background:white;border:1px solid #dce4df;border-radius:12px;box-shadow:0 2px 6px #314d4412}
+.zoom button{width:35px;height:35px;font-size:19px;line-height:1}
+.zoom button+button{border-top:1px solid var(--line);border-radius:0}
+.zoom button:last-child{border-radius:0 0 12px 12px}
+#mapInfo{position:absolute;left:var(--pad);bottom:7px;z-index:1}
+.focusTag{padding:7px 13px;background:#fff;color:var(--ink);font-size:13px;box-shadow:0 1px 8px #20492d14;gap:15px}
+.focusTag span{color:var(--muted);font-weight:400}
+.focusTag b{font-size:18px;line-height:1}
+#cartography:has(.focusTag) .key{display:none}
+#comparison{padding:15px var(--pad) 17px}
+#comparison .sectionHead{margin-bottom:12px}
+#comparison b{font-size:14px;font-weight:600}
+#comparison h2{font-size:16px}
+.compare{grid-template-columns:1fr 1fr;gap:12px}
+.compare button{display:grid;grid-template-columns:1fr auto;text-align:left;padding:9px 15px 13px;border:1px solid #d9e2dc;border-radius:13px;gap:5px;font-size:14px}
+.compare button[aria-pressed=true]{color:#03614e;background:#ebf8f1;border-color:#218a6b;box-shadow:inset 0 0 0 .4px #218a6b}
+.compare strong{font-size:24px;font-weight:650;letter-spacing:-.02em}
+.compare.trio{grid-template-columns:repeat(3,1fr)}
+.compare.trio button{grid-template-columns:1fr;justify-items:start}
+.compare.trio i{grid-column:auto;width:100%}
+.compare i{grid-column:span 2;height:5px;border-radius:9px;background:#e7ece9}
+.compare u{display:block;border-radius:inherit;height:100%;background:#9dacaa}
+.compare button[aria-pressed=true] u{background:#0e8d70}
+body[data-scope=campus] #map{inset:35px 0 32px}
+#plan{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+.overview{color:white;background:repeating-radial-gradient(ellipse at 113% 157%,transparent 0,transparent 14px,#7cd2b91c 15px,transparent 16px),linear-gradient(110deg,#074339,#086c58);padding:var(--pad)}
+.overview.partial{background:linear-gradient(120deg,#503a2f,#915039)}
+.overview .sectionHead span{font-size:13px;font-weight:550;color:#c1ffe1}
+.partial .sectionHead span{color:#ffead4}
+.stats{margin-top:17px}
+.stats div{flex:1;font-size:12px;color:#dcece7}
+.stats div+div{padding-left:20px;border-left:1px solid #ffffff36}
+.stats strong{display:block;font:600 32px/1.15 "Segoe UI",sans-serif;color:white;margin-bottom:5px;letter-spacing:-.03em}
+.stats small{color:#e0efe9;font-size:15px;letter-spacing:0}
+.tabs{margin:var(--pad) var(--pad) 0}
+#list{padding:14px var(--pad) 20px;overflow-y:auto;min-height:0}
+#list .hint{margin-top:16px;line-height:1.7}
+.missing{font-size:13px;background:#fff2ea;color:#913c22;padding:12px;border-radius:10px;margin-bottom:16px;line-height:1.8}
+.desc{font-size:12px;margin:0 0 13px}
+.rider+.rider{padding-top:17px;margin-top:15px;border-top:1px solid var(--line)}
+.rider h3{margin-bottom:8px;gap:8px}
+.rider h3 em{font-style:normal;font-weight:500;font-size:13px;margin-left:auto}
+.riderName{color:var(--ink);gap:6px}
+.riderName:before{content:'';background:var(--ink);width:8px;height:8px;border-radius:50%}
+.task{display:grid;grid-template-columns:22px 4.2em 16px 1fr auto;justify-content:start;text-align:left;width:100%;font-size:14px;padding:9px 3px;gap:6px;min-height:40px}
+.task .step{background:color-mix(in srgb,var(--ink) 11%,white);color:var(--ink);height:21px;width:21px;border-radius:50%;line-height:21px;text-align:center;font-size:12px}
+.task[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 8%,white);color:var(--ink)}
+.task .arr,.task .from{font-weight:400;color:#52635f}
+.task strong{font-size:15px;font-weight:600}
+.task b{font-weight:600}
+.detail{margin:5px 0 9px 11px;border-left:2px solid var(--ink);padding:5px 0 5px 12px;font-size:13px}
+.detail p{color:var(--muted);margin:5px 0 8px;font-size:12px}
+.detail b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px}
+th,td{padding:10px 3px;border-bottom:1px solid var(--line);font-weight:500}
+th:first-child{text-align:left}
+thead th{font-size:12px;color:var(--muted);padding-bottom:9px}
+.picked{font-weight:650;color:var(--green)}
+footer{font-size:12px;padding:9px calc(1.5 * var(--gap)) 11px}
+footer button{color:var(--green);height:22px}
+dialog{border:none;padding:28px;color:var(--text);border-radius:18px;width:min(520px,92vw);box-shadow:0 15px 70px #00170e40}
+dialog::backdrop{background:#082f2990}
+dialog p{margin-top:16px;line-height:1.8}
+dialog button{float:right;height:30px;width:30px;font-size:23px}
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);border-radius:11px;color:white;background:#193a34ee;padding:12px 19px;box-shadow:0 4px 12px #10221722;z-index:99;font-size:14px;white-space:nowrap;pointer-events:none}
+.mobile,.quick,.toMap{display:none}
+.key span.quick{display:none}
+#comparison h2 small{font-size:12px;font-weight:400;color:#62786f;margin-left:5px}
+@media(max-height:740px) and (min-width:961px){
+  #inputs{padding-top:13px;padding-bottom:10px}
+  #inputs section{padding-top:9px}
+  #inputs section+section{margin-top:10px}
+  #inputs .demands{gap:5px}
+  #list{padding-bottom:9px}
+  .tabs{margin-top:15px}
+}
+@media(min-height:920px) and (min-width:1300px){
+  #inputs section{padding-top:24px}
+  .stock{margin:12px 0}
+  .demands button,.task{min-height:42px}
+  .demands{max-height:250px}
+  .task{font-size:15px;padding:13px 4px;gap:10px}
+  .desc,.hint,small,.key{font-size:14px}
+  .mapTop{font-size:16px}
+  .compare strong{font-size:30px}
+  #comparison{padding:22px}
+  .stats strong{font-size:38px}
+}
+@media(max-height:810px) and (min-width:961px){
+  header{height:63px}
+  #inputs section{padding-top:11px}
+  #inputs section+section{margin-top:11px}
+  #inputs h3{margin-bottom:6px}
+  .stock{margin:4px 0}
+  .presets,select{margin-top:6px}
+  .overview{padding-top:15px;padding-bottom:14px}
+  .stats{margin-top:10px}
+  #comparison{padding-top:11px;padding-bottom:12px}
+  #comparison .sectionHead{margin-bottom:8px}
+  .rider+.rider{margin-top:10px;padding-top:13px}
+  .task{min-height:35px;padding-top:6px;padding-bottom:6px}
+  #list .hint{margin-top:12px}
+}
+@media(max-width:1160px){
+  :root{--gap:10px;--pad:14px}
+  main{grid-template-columns:231px minmax(0,1fr) 282px}
+  .task{font-size:13px;gap:4px}
+  .demands button{font-size:13px}
+  .compare button{font-size:13px;padding:10px}
+  .compare strong{font-size:21px}
+  .compare{gap:8px}
+  #scopes{width:210px}
+}
+@media(max-width:960px){
+  body{height:auto;display:block;min-height:100dvh}
+  header{padding:0 14px;height:64px}
+  nav{gap:5px}
+  nav button{padding:0 10px}
+  h1{font-size:21px;gap:6px}
+  h1 svg{width:29px}
+  h1 span{font-size:15px;padding-left:9px}
+  #scopes{position:static;transform:none;width:187px}
+  main{display:flex;flex-direction:column;padding:12px;gap:12px;max-width:760px}
+  .workspace{order:0;grid-template-rows:clamp(350px,57vh,550px) auto}
+  .mobile{display:flex;order:1;background:#dde8e1;padding:5px;position:sticky;top:4px;z-index:2}
+  .mobile button{height:39px}
+  .toMap{display:inline-flex;padding:9px;color:var(--green)}
+  #inputs,#plan{order:2}
+  body[data-tab=conditions] #plan,body[data-tab=plan] #inputs{display:none}
+  #list,.demands,#inputs{max-height:none;overflow:visible}
+  .demands{grid-template-columns:repeat(3,1fr)}
+  .task{font-size:15px;min-height:42px;gap:9px}
+  .demands button,select,.presets button{height:40px;font-size:14px}
+  .stepper{grid-template-columns:44px 50px 44px}
+  .stepper button{height:40px}
+  .stats{margin-top:10px}
+  .overview{padding:18px}
+  .stock{margin:10px 0}
+  #comparison{padding:12px}
+  .compare strong{font-size:23px}
+  .compare button{padding:9px 15px}
+  footer{padding:0 16px 16px;gap:16px}
+}
+@media(max-width:740px){
+  header{display:grid;grid-template-columns:1fr auto;grid-template-rows:47px 45px;gap:5px 8px;height:auto;padding:6px 12px 9px}
+  #scopes{grid-row:1;grid-column:2;width:181px;justify-self:end}
+  nav button{font-size:13px;gap:4px;padding:0 8px}
+  h1{font-size:19px;gap:5px;white-space:nowrap}
+  h1 span{font-size:14px;margin-left:1px;padding-left:6px}
+  h1 svg{width:24px}
+  .workspace{grid-template-rows:clamp(268px,35vh,345px) auto}
+  nav{display:grid;grid-template-columns:.9fr 1fr 1fr;column-gap:9px;grid-column:1/-1;grid-row:2}
+  nav button{width:100%}
+  nav button:first-child{background:#f0f5f2}
+  #comparison h2 small{display:none}
+  .key{gap:9px}
+  .key span.quick{display:inline-block;font-weight:600;color:#136949;margin-left:6px}
+  .toMap{display:inline-flex;font-size:14px;background:var(--light);color:var(--green);padding:8px 12px;margin-top:12px}
+  body[data-scope=campus] .workspace{grid-template-rows:clamp(355px,52vh,510px) auto}
+  .mapTop{top:11px;font-size:13px}
+  #comparison h2{font-size:15px}
+  #comparison b{font-size:13px}
+  #comparison .sectionHead{margin-bottom:8px}
+  .compare button{padding:7px 10px 11px;gap:5px}
+  .compare strong{font-size:21px}
+  .stepper input{font-size:16px}
+  .zoom{right:7px;bottom:7px}
+  .zoom button{font-size:16px;width:30px;height:30px}
+  .key{font-size:11px;bottom:10px}
+  .task{font-size:14px;gap:6px}
+  .focusTag{font-size:12px;gap:8px}
+  .focusTag span{font-size:11px}
+  footer{font-size:11px}
+}
+@media(max-width:390px){
+  h1{font-size:18px}
+  h1 span{font-size:13px}
+  #scopes{width:166px}
+  #scopes button{font-size:13px}
+  .compare button{grid-template-columns:1fr;justify-items:start;padding:7px 11px;gap:2px}
+  .compare.trio button{padding:7px 5px;font-size:12px}.compare.trio strong{font-size:17px}
+  .compare i{grid-column:auto;width:100%}
+  .demands{grid-template-columns:1fr 1fr}
+  .task{font-size:13px;gap:4px}
+}
+@media(max-width:365px){.key span.quick{display:none}}
+@media(max-width:345px){h1 span{display:none}.task{font-size:12px;gap:3px}.focusTag span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+</head>
+<body>
+<header>
+  <h1><svg width="34" height="40" viewBox="0 0 34 40" fill="none" aria-hidden="true"><path d="M17 1Q33 18 33 23A16 16 0 0 1 1 23Q1 18 17 1" fill="#087563"/><path d="M6 24L14 17L20 26L27 20" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><circle cx="6" cy="24" r="2.8" fill="#a0f5c7"/><circle cx="27" cy="20" r="2.8" fill="#a0f5c7"/></svg>智援<span>配送规划器</span></h1>
+  <div class="switch" id="scopes"><button data-scope="local">六栋楼</button><button data-scope="campus">全校 26 点</button></div>
+  <nav><button data-action="reset" title="恢复当前范围的示例">重置</button><button data-action="play" class="outline" title="在同目录的三维演示中回放"><svg viewBox="0 0 20 20"><path d="M4 3L17 10L4 17Z"/></svg>三维回放</button><button data-action="export" class="primary"><svg viewBox="0 0 20 20"><path d="M10 2V13M6 9L10 13L14 9M3 14V17H17V14"/></svg>导出计划</button></nav>
+</header>
+<main>
+<aside id="inputs" class="pane" aria-label="配送条件"></aside>
+<section class="workspace">
+  <div id="cartography">
+    <div class="mapTop"><b id="mapTitle"></b><span id="compass">北 <svg width="13" height="17" viewBox="0 0 13 17"><path d="M6.5 0L13 17L6.5 13L0 17Z" fill="currentColor"/></svg></span></div>
+    <div id="map"></div>
+    <div id="mapInfo"></div>
+    <div class="zoom"><button data-action="plus" aria-label="放大地图">＋</button><button data-action="minus" aria-label="缩小地图">−</button><button data-action="fit" aria-label="还原地图"><svg viewBox="0 0 20 20"><path d="M2 7V2H7M18 7V2H13M2 13V18H7M18 13V18H13"/></svg></button></div>
+    <div class="key"><span><i></i>取水点</span><span><i></i>交接点</span><span><i></i>封闭</span><span class="quick">点路段封闭或重开</span></div>
+  </div>
+  <div id="comparison" class="pane" aria-live="polite"></div>
+</section>
+<div class="mobile switch"><button data-tab="conditions">调整条件</button><button data-tab="plan">查看分工</button></div>
+<aside id="plan" class="pane" aria-label="配送计划"></aside>
+</main>
+<footer><span>北京理工大学良乡校区　·　课堂仿真，实际道路和车速待核实</span><button data-action="rules">计算规则与假设 ↗</button></footer>
+<dialog id="rules"><button data-action="dismiss" aria-label="关闭">×</button><h2>怎样读懂计划</h2>
+<p>先确定备货和需求，再模拟出发前封路。每调一次条件，网页都会从头计算。六栋楼的备货示例共 6 箱，合计最多可设 12 箱。“推荐备货”按照未封路、六栋楼全有需求时的统筹方案推算。全校示例共 26 箱，每处最多可设 26 箱。备货不会根据封路自动改变。每个勾选的交接点需要一箱，每人每趟送一箱。</p>
+<p>六栋楼的两名骑手从广场西口出发。全校有六人，北区、南区食堂各两人，东区、勤园食堂各一人。两轮均假设低速骑行每分钟 60 米，取水和交接各 15 秒。计入空车取水，不计末次返程、排队和上楼。</p>
+<p>就近派单让先空闲的人选择当前最短的一趟。六栋楼还可对照人工模拟，按固定清单派单，没有使用真人派单记录。统筹分工优先尽量多送达，再缩短最长等待。六栋楼用动态规划，全校通过调整分工寻找更好方案，未证明全局最优。未送齐时不比较全部送齐时间。</p>
+<p>路线按照校方平面示意图估算，跨区通行、取水点、楼门和道路开放情况均为假设。封路仅用于课堂推演，请勿用于现场导航。</p></dialog>
+<div role="status" id="toast" hidden></div>
+<script>
+/* 良乡东北区局部。以校方平面图长边 9000 px、左上 (3380,2300) 的局部读图坐标为基底。
+ * 此比例仅用于课堂推演，不代表实测比例尺。x 向东，z 向南。仅 edges 参与寻路。
+ * 校正时可移动节点，或在 links 中增加第 5 项实测米数。每条路双向。 */
+(function () {
+  'use strict';
+  const scale = 0.24;
+  const xy = (x,z) => [(x-1200)*scale,(z-832)*scale].map(n=>+n.toFixed(3));
+  const positions = {
+    WN:[462,300], W:[462,580], E:[462,834], WS:[462,1090],
+    GA:[590,1152], SA:[590,1090], GD:[590,475], ND:[590,580],
+    JN:[920,300], J:[920,580], P:[920,1080], JS:[920,1326],
+    N:[988,558], NW:[988,420], NE:[1382,420], D:[1186,558], H:[1382,558],
+    M:[1382,810], Q:[1382,918], S:[1382,1077], B:[1518,1077],
+    A:[1190,1326], SE:[1654,1326], SB:[1654,1077], C:[1790,1077],
+    EC:[1970,1077], EN:[1970,810]
+  };
+  const links = [
+    ['w1','WN','W','甘棠园北巷'],['w2','WN','JN','甘棠园北路'],['w3','W','E','东区食堂北段'],
+    ['w4','E','WS','东区食堂南段'],['w5','W','ND','甘棠园 D 栋西段'],['gd','ND','GD','甘棠园 D 栋接驳'],
+    ['w6','ND','J','球场北路'],['w7','WS','SA','甘棠园 A 栋西段'],['ga','SA','GA','甘棠园 A 栋接驳'],
+    ['w8','SA','P','球场南路'],['j1','JN','J','精工大道北段'],['j2','J','P','精工大道中段'],
+    ['j3','P','JS','精工大道南段'],['jn','J','N','勤园西北路口'],['n1','N','NW','勤园 D 栋西路'],
+    ['n2','NW','NE','勤园 D 栋北路'],['n3','NE','H','勤园 D 栋东路'],['n4','N','D','勤园 D 栋南路西段'],
+    ['n5','D','H','勤园 D 栋南路东段'],['e1','H','M','下沉广场东路北段'],['e2','M','Q','勤园食堂西路北段'],
+    ['e3','Q','S','勤园食堂西路南段'],['cross','P','S','下沉广场南路'],['s1','S','B','勤园 B 栋北路西段'],
+    ['s2','B','SB','勤园 B 栋北路东段'],['s3','SB','C','勤园 C 栋南路西段'],['s4','C','EC','勤园 C 栋南路东段'],
+    ['s5','EC','EN','勤园 C 栋东路'],['s6','EN','M','勤园食堂北路'],['a1','JS','A','勤园 A 栋南路西段'],
+    ['a2','A','SE','勤园 A 栋南路东段'],['a3','SE','SB','勤园 B 栋东路']
+  ];
+  const dorms = [['A','勤园 A'],['B','勤园 B'],['C','勤园 C'],['D','勤园 D'],['GA','甘棠园 A'],['GD','甘棠园 D']].map(([id,name])=>({id,name}));
+  const depots = [['Q','勤园食堂'],['E','东区食堂'],['P','广场西口']].map(([id,name])=>({id,name}));
+  const campus = {
+    scale, xy, dorms, depots, start:'P',
+    nodes:Object.fromEntries(Object.entries(positions).map(([id,p])=>[id,xy(...p)])),
+    edges:links.map(([id,a,b,name,meters])=>({id,a,b,name,...(meters?{meters}:{})}))
+  };
+  globalThis.Campus = campus;
+  if(typeof module!=='undefined')module.exports=campus;
+})();
+
+</script>
+<script>
+/* 智援 · 离线调度模型。浏览器经典脚本和 Node 测试运行同一份代码。 */
+(function (root) {
+  'use strict';
+  const speed = 60;              // 米 / 分钟
+  const load = 0.25, handoff = 0.25;
+  const perStop = speed * (load + handoff);
+  const EPS = 1e-8;
+
+  function check(ok, message) {
+    if (!ok) throw new Error('智援模型：' + message);
+  }
+
+  // 无向道路。取货点是每趟行程的中间节点，故只需从各库做最短路。
+  function graphFor(map, closed) {
+    const nodes = map.nodes;
+    const adjacency = new Map(Object.keys(nodes).map(id => [id, []]));
+    const used = new Set();
+    const blocked = new Set(closed);
+    for (const {id, a, b, meters} of map.edges) {
+      check(!used.has(id) && id != null, '路段编号缺失或重复 ' + id);
+      used.add(id);
+      check(adjacency.has(a) && adjacency.has(b), '路段端点缺失 ' + id);
+      const dist = meters ?? Math.hypot(nodes[a][0] - nodes[b][0], nodes[a][1] - nodes[b][1]);
+      check(Number.isFinite(dist) && dist > 0, '路长应为正数 ' + id);
+      if (blocked.has(id)) continue;
+      adjacency.get(a).push([b, dist]);
+      adjacency.get(b).push([a, dist]);
+    }
+    for (const id of blocked) check(used.has(id), '不存在的封路编号 ' + id);
+    const reachable = new Set([map.start]);
+    for (const id of reachable) {
+      check(adjacency.has(id), '起点缺失 ' + id);
+      for (const [next] of adjacency.get(id)) reachable.add(next);
+    }
+    return {adjacency, reachable};
+  }
+
+  function shortest(graph, source) {
+    const todo = new Set(graph.keys());
+    const distance = new Map([[source, 0]]), parent = new Map();
+    while (todo.size) {
+      let here, cost = Infinity;
+      for (const id of todo) {
+        const d = distance.get(id);
+        if (d < cost) { here = id; cost = d; }
+      }
+      if (cost === Infinity) break;
+      todo.delete(here);
+      for (const [next, meters] of graph.get(here)) {
+        if (cost + meters < (distance.get(next) ?? Infinity)) {
+          distance.set(next, cost + meters);
+          parent.set(next, here);
+        }
+      }
+    }
+    // 返回从目标沿最短路走到库的路径，包含两端。
+    function toDepot(id) {
+      check(distance.has(id), '无法还原路径 ' + id);
+      const path = [id];
+      while (id !== source) { id = parent.get(id); path.push(id); }
+      return path;
+    }
+    return {distance, toDepot};
+  }
+
+  function model(map, options) {
+    const dorm = map.dorms.map(d => d.id), depot = map.depots.map(p => p.id);
+    const n = dorm.length, m = depot.length;
+    const {stock, demand, closed = []} = options;
+    check(Array.isArray(stock) && stock.length === m &&
+      stock.every(q => Number.isSafeInteger(q) && q >= 0), '各库库存需为非负整数');
+    check(Array.isArray(demand) && demand.length === n &&
+      demand.every(q => q === 0 || q === 1), '每栋需求为 0 或 1 批');
+    check(m && n && n < 31 && Number.isSafeInteger(n * (n + 1) ** m),
+      '此模型面向小规模宿舍分配，请检查宿舍和库的数量');
+    check(new Set(dorm).size === n && new Set(depot).size === m, '宿舍或储备点编号重复');
+    const {adjacency, reachable} = graphFor(map, closed);
+    for (const id of [...dorm, ...depot]) check(adjacency.has(id), '服务节点缺失 ' + id);
+    const active = stock.map((q, p) => reachable.has(depot[p]) ? q : 0);
+    const trees = depot.map((id, p) => active[p] > 0 ? shortest(adjacency, id) : null);
+    const available = active.reduce((a, b) => a + b, 0);
+    const stranded = depot.filter((id, p) => stock[p] > active[p]);
+    const unreachable = dorm.filter((id, d) => demand[d] && !reachable.has(id));
+    let mask = 0, requested = 0;
+    for (let d = 0; d < n; d++) if (demand[d] && reachable.has(dorm[d])) {
+      mask |= 1 << d;
+      requested++;
+    }
+    const target = Math.min(requested, available);
+    const from = [...dorm, map.start]; // n 代表起点
+    const legs = from.map(id => trees.map(tree => dorm.map(dest =>
+      tree ? tree.distance.get(id) + tree.distance.get(dest) : Infinity)));
+    return {n, m, dorm, depot, active, demand, trees, mask, target, from, legs,
+      stranded, unreachable, enough: stock.reduce((a, b) => a + b, 0) >= requested};
+  }
+
+  // 人工模拟按清单派送，就近比较包含空手去库在内的整趟路程。
+  // 先空闲的人先选，同时空闲时甲优先，选中即预留这一批库存。
+  function sequential(ctx, nearest) {
+    const {n, m, legs, target} = ctx;
+    const routes = [[], []], busy = [0, 0], position = [n, n];
+    const left = ctx.active.slice();
+    let todo = ctx.mask;
+    for (let i = 0; i < target; i++) {
+      const who = busy[0] <= busy[1] ? 0 : 1;
+      let best = Infinity, p, d;
+      for (let j = 0; j < n; j++) if (todo & (1 << j)) {
+        for (let k = 0; k < m; k++) if (left[k]) {
+          const meters = legs[position[who]][k][j];
+          if (meters < best - EPS) { best = meters; p = k; d = j; }
+          if (!nearest) break;
+        }
+        if (!nearest) break;
+      }
+      routes[who].push({d, p});
+      busy[who] += best + perStop;
+      position[who] = d;
+      left[p]--;
+      todo ^= 1 << d;
+    }
+    return routes;
+  }
+
+  // 一人动态规划：给定已送集合、各库取用量和末站，只保留最短前缀。
+  // 结束派送后无返程要求，再按集合与取用量合并不同末站。
+  function optimal(ctx, quota = ctx.target) {
+    const {n, m, mask, active, legs} = ctx;
+    const target = Math.min(ctx.target, quota);
+    const base = n + 1;
+    const digits = active.map((_, p) => base ** p);
+    const partial = Array.from({length: 1 << n}, () => new Map());
+    const complete = partial.map(() => new Map());
+    const size = new Uint8Array(1 << n);
+    partial[0].set(0, {d: n, code: 0, used: active.map(() => 0), cost: 0});
+    for (let sub = 0; sub <= mask; sub++) {
+      if (sub & ~mask) continue;
+      if (sub) size[sub] = size[sub & (sub - 1)] + 1;
+      for (const state of partial[sub].values()) {
+        const best = complete[sub].get(state.code);
+        if (!best || state.cost < best.cost - EPS) complete[sub].set(state.code, state);
+        if (size[sub] >= target) continue;
+        for (let p = 0; p < m; p++) {
+          if (state.used[p] >= active[p]) continue;
+          const code = state.code + digits[p];
+          const used = state.used.slice();
+          used[p]++;
+          for (let todo = mask ^ sub; todo; todo &= todo - 1) {
+            const bit = todo & -todo;
+            const d = 31 - Math.clz32(bit);
+            const pool = partial[sub | bit], key = code * n + d;
+            const cost = state.cost + legs[state.d][p][d] + perStop;
+            const previous = pool.get(key);
+            if (!previous || cost < previous.cost - EPS)
+              pool.set(key, {d, p, code, used, cost, prev: state});
+          }
+        }
+      }
+    }
+    // 两人起点相同，只需比较不重复的无序划分。缺货时也枚举漏送哪一栋。
+    let bestMax = Infinity, bestSum = Infinity, bestSpread = Infinity, pair;
+    for (let left = 0; left <= mask; left++) {
+      if ((left & ~mask) || size[left] > target) continue;
+      const rest = mask ^ left;
+      for (let right = rest; right >= left; right = (right - 1) & rest) {
+        if (size[left] + size[right] === target) {
+          for (const a of complete[left].values()) {
+            nextPair: for (const b of complete[right].values()) {
+              const latest = Math.max(a.cost, b.cost), sum = a.cost + b.cost;
+              if (latest > bestMax + EPS) continue;
+              let spread = 0;
+              for (let p = 0; p < m; p++) {
+                const q = a.used[p] + b.used[p];
+                if (q > active[p]) continue nextPair;
+                spread += q * q;
+              }
+              if (latest < bestMax - EPS || sum < bestSum - EPS ||
+                  (Math.abs(sum - bestSum) <= EPS && spread < bestSpread)) {
+                pair = [a, b];
+                bestMax = latest; bestSum = sum; bestSpread = spread;
+              }
+            }
+          }
+        }
+        if (right === 0) break;
+      }
+    }
+    check(pair, '无法组合两人任务');
+    if (!pair[0].prev) pair.reverse();
+    return pair.map(end => {
+      const tasks = [];
+      for (let node = end; node.prev; node = node.prev) tasks.push({d: node.d, p: node.p});
+      return tasks.reverse();
+    });
+  }
+
+  function describe(ctx, plans) {
+    const {dorm, depot, from, n, demand, trees, legs, unreachable, stranded, enough} = ctx;
+    const times = Array(n).fill(null);
+    let meters = 0;
+    const routes = plans.map(tasks => {
+      let at = n, clock = 0;
+      return tasks.map(({p, d}) => {
+        const tree = trees[p], inbound = tree.toDepot(from[at]);
+        const path = inbound.concat(tree.toDepot(dorm[d]).reverse().slice(1));
+        const start = clock, dist = legs[at][p][d];
+        const pickup = start + tree.distance.get(from[at]) / speed;
+        clock += dist / speed + load + handoff;
+        times[d] = clock;
+        at = d; meters += dist;
+        return {depot: depot[p], dorm: dorm[d], path, pickupIndex: inbound.length - 1,
+          meters: dist, start, pickup, finish: clock};
+      });
+    });
+    const missed = dorm.filter((_, d) => demand[d] && times[d] === null);
+    const reasons = dorm.map((id, d) => {
+      if (!demand[d] || times[d] !== null) return null;
+      if (unreachable.includes(id)) return '道路不通';
+      return stranded.length && enough ? '库存隔断' : '库存不足';
+    });
+    const served = times.filter(t => t !== null);
+    const last = missed.length || !served.length ? null : Math.max(...served);
+    return {times, missed, last, meters, routes, unreachable: unreachable.slice(),
+      stranded: stranded.slice(), reasons};
+  }
+
+  function solve(map, options) {
+    const ctx = model(map, options);
+    return [sequential(ctx, false), sequential(ctx, true), optimal(ctx)]
+      .map(plans => describe(ctx, plans));
+  }
+
+  // 只用未封路的地图和总库存。去掉各库上限后求全需求最优调度，
+  // 再按实际取用量反推备货。多余的库存依次补给库存最少的可达库。
+  function prepare(map, total) {
+    check(Number.isSafeInteger(total) && total >= 0, '总库存需为非负整数');
+    const ctx = model(map, {
+      demand: map.dorms.map(() => 1),
+      stock: map.depots.map(() => map.dorms.length)
+    });
+    const stock = ctx.depot.map(() => 0);
+    const plans = optimal(ctx, total);
+    for (const tasks of plans) for (const {p} of tasks) stock[p]++;
+    const choices = stock.map((_, p) => p).filter(p => ctx.active[p]);
+    if (!choices.length) return stock.map((_, p) => p ? 0 : total);
+    let extra = total - Math.min(ctx.target, total);
+    while (extra) {
+      choices.sort((a, b) => stock[a] - stock[b] || a - b);
+      if (stock[choices[0]] === stock[choices[choices.length - 1]]) {
+        choices.forEach((p, i) => {
+          stock[p] += Math.floor(extra / choices.length) + Number(i < extra % choices.length);
+        });
+        break;
+      }
+      stock[choices[0]]++;
+      extra--;
+    }
+    return stock;
+  }
+
+  const api = Object.freeze({solve, prepare, speed, load, handoff});
+  root.Solver = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(globalThis);
+
+</script>
+<script>
+/* 建筑、球场和水面独立于可通行路网。矩形格式 [西,北,东,南]，
+   高度为造型假设，非校方楼高。坐标基准见 map.js。 */
+(function(){
+  const buildings=[
+    {id:'A',label:'勤园 A',h:24,parts:[[1043,1215,1337,1292],[1043,1132,1129,1215]]},
+    {id:'B',label:'勤园 B',h:24,parts:[[1381,1100,1636,1176]]},
+    {id:'C',label:'勤园 C',h:24,parts:[[1638,912,1936,987]]},
+    {id:'D',label:'勤园 D',h:24,parts:[[1036,464,1334,540]]},
+    {id:'GA',label:'甘棠园 A',h:20,parts:[[510,1207,822,1291],[739,1101,822,1207]]},
+    {id:'GD',label:'甘棠园 D',h:20,parts:[[510,349,824,427],[742,427,824,530]]},
+    {id:'Q',label:'勤园食堂',h:11,kind:'store',parts:[[1494,856,1602,946],[1536,946,1594,974]]},
+    {id:'E',label:'东区食堂',h:14,kind:'store',parts:[[131,648,389,1032]]},
+    {id:'GB',h:20,parts:[[131,1207,442,1292],[131,1102,212,1207]]},
+    {id:'GC',h:20,parts:[[131,349,444,427],[131,427,212,530]]},
+    {id:'postA',h:22,parts:[[1412,553,1590,608]]},
+    {id:'postB',h:22,parts:[[1618,666,1987,757]]},
+    {id:'heat',h:9,parts:[[1854,1206,1986,1402]]},
+    {id:'service',h:5,parts:[[116,152,267,221]]}
+  ];
+  const water=[[805,0],[835,42],[1210,136],[1430,185],[1760,194],[2150,194],[2150,0]];
+  // 精工大道以西甘棠园的两块运动场保留。东侧下沉球场参考走访照片绘羽毛球线，不设篮架。
+  const courts=[[532,626,731,806],[532,866,731,1048]];
+  // 位置参照校图。开口、深度、台阶和地下店面构造为模型示意，不能据此判断实际通行。
+  const plaza={opening:[1047,942,1204,1004],rim:[1019,915,1231,1032],depth:4.2};
+  // 实地走访记录指出勤园 D 南侧北部场地同在地下一层，周边建筑有出入口并设扶梯。
+  // 东西方位、数量和各项尺寸尚未实测，和南面的小广场分别构建。
+  const courtyard={opening:[1042,660,1280,880],rim:[1021,629,1300,900],depth:4.2};
+  const value={buildings,water,courts,plaza,courtyard};
+  globalThis.Architecture=value;
+  if(typeof module!=='undefined')module.exports=value;
+})();
+
+</script>
+<script>
+/* 良乡校区示意图校读。坐标为校图按长边 1850 像素渲染时的纸面位置，北朝上。
+ * parts 仅拟合外轮廓。首矩形的中心用作标签锚点。楼高均为造型假设。
+ * PDF 平面坐标乘 1850 / 1240.28，校对范围与简化误差见 tests/atlas.test.js。
+ * 校图 https://www.bit.edu.cn/docs/2026-08/c6f75f72f5374c60b0ad965f86c07699.pdf */
+(function(){
+  'use strict';
+  const buildings=[],byId={};
+  let zone='西北区';
+  function add(id,name,kind,h,...parts){
+    const [a,b,c,d]=parts[0],x=(a+c)/2,z=(b+d)/2;
+    const item={id,name,kind,h,parts,x,z,zone};
+    buildings.push(item);byId[id]=item;
+  }
+  const dorm=(id,name,h,...parts)=>add(id,name,'dorm',h,...parts);
+  dorm('DFA','丹枫园 A',17,[275.5,446,339,464.8],[275.5,414.7,283.5,446],[283.5,429,291,446],[324,443,340.4,446]);
+  dorm('DFB','丹枫园 B',17,[274,368.6,359.8,397],[343.5,397,359.8,402.3],[292.5,359.2,297.5,368.6],[272,379.5,274,386.5]);
+  dorm('DFC','丹枫园 C',17,[365,369.8,434.5,397.5],[363,397.5,380.2,402.3],[419,360.6,424.5,369.8],[390,366.5,405.5,369.8],
+    [434.5,379.5,437,387]);
+  dorm('JSA','劲松园 A',17,[593.3,434.5,664.5,453.1],[640.5,413.3,664.5,434.5]);
+  dorm('JSB','劲松园 B',17,[595.4,361.6,664.4,392.3]);
+  dorm('JSC','劲松园 C',17,[501.2,364.6,581.1,392.3],[581.1,361.6,585,376.4],[537,361.6,546,364.6]);
+  dorm('JYA','静园 A',16,[302,1011.5,364,1024.6],[290,1009.5,302,1022.5],[276.5,1006.5,290,1019.5]);
+  dorm('JYB','静园 B',16,[302,969,364,982],[290,967,302,980],[276.5,964,290,977]);
+  dorm('JYC','静园 C',16,[302,839.5,364,852.5],[290,841.5,302,854.5],[276,845.5,290,858.5]);
+  dorm('JYD','静园 D',16,[302,797,364,810],[290,799,302,812],[276,803,290,816]);
+  add('north','北区食堂','canteen',11,[431,963,470.4,1018.5],[455.6,1018.5,468,1028]);
+  add('halal','清真食堂','canteen',9,[395.6,968.5,411.4,1018.5],[411.4,975,431,983.5]);
+  add('student','学生服务中心','landmark',15,[272.2,874.2,296.5,949.6],[296.5,879.3,312,944.5],[312,889,324,934]);
+  add('clinic','校医院','landmark',12,[414.3,817.5,472.5,837.5],[434.5,799,445.5,817.5],[414.3,785.5,445.5,799],[445.5,792.5,472.5,805.5],
+    [414.3,811,434.5,817.5]);
+  add('teaching','综合教学楼','landmark',23,[499.5,833.5,638.5,863],[509,801.2,541.7,833.5],[622,808.5,644,833.5],[638.5,826,665.6,857]);
+  add('library','徐特立图书馆','landmark',26,[502.6,952.8,641.6,1019.5]);
+  add('admin','行政楼','landmark',21,[596.9,873.1,636.5,948.2],[636.5,873.1,650.7,894.5],[636.5,927,650.7,948.2]);
+  add('northother','配套用房','other',7,[442,362.4,472.9,390.5]);
+  add('nursery','绿化苗圃办公室','other',5,[522.8,274.2,563.5,293]);
+  add('waste','生活垃圾处理中心','other',5,[571.1,274.9,625.3,293]);
+  add('power4','4 号变电所','other',6,[380.8,788.7,399.8,828]);
+  zone='东北区';
+  dorm('GTA','甘棠园 A',17,[799.2,721,863.6,738.4],[847,698.7,863.6,721]);
+  dorm('GTB','甘棠园 B',17,[721.6,721,786,738.6],[721.6,698.9,738.5,721]);
+  dorm('GTC','甘棠园 C',17,[721.6,544.6,786,560.5],[721.6,560.5,738.5,581.8]);
+  dorm('GTD','甘棠园 D',17,[799.7,544.6,864.1,560.5],[847.5,560.5,864.1,581.8]);
+  dorm('QYA','勤园 A',21,[909.2,722.5,969.7,738.6],[909.3,705.6,927,722.5]);
+  dorm('QYB','勤园 B',21,[978.8,699,1031,714.4]);
+  dorm('QYC','勤园 C',21,[1031.5,660.2,1092.8,675.7]);
+  dorm('QYD','勤园 D',21,[907.8,568,969.1,583]);
+  add('PHA','博士后公寓 A','postdoc',15,[984.9,588.5,1021.6,597.9],[984.9,586.3,996,588.5],[1010.5,586.3,1021.6,588.5]);
+  add('PHB','博士后公寓 B','postdoc',15,[1027.5,614,1103.1,627.8],[1027.5,609.7,1038.5,614],[1054,609.7,1076,614],[1092,609.7,1103.1,614]);
+  add('east','东区食堂','canteen',12,[721.6,606,774.8,684.9]);
+  add('qin','勤园食堂','canteen',10,[1004,648.7,1024.1,667.4],[1010.7,667.4,1022.8,672.9],[1001.9,652.3,1004,663]);
+  add('boiler','锅炉房','other',7,[1075.8,720.6,1103.4,760.8]);
+  add('sanitary','卫生设施','other',4,[718.4,503.9,749.7,518.3]);
+  // 文萃楼的中庭和连廊由同一条外框路径中的负形校准，报告厅单列。
+  add('wc','文萃楼','teaching',22,[722.6,787.1,779,875],[810,787.1,865.2,871.3],[779,800,810,818],[779,830.7,810,855.3],
+    [779,865.9,810,875],[758,875,826,887],[722.6,875,736,881],[832.5,871.3,863,957.5],
+    [773.5,887,788,925],[764,925,826,942],[722.6,930,739,957],[739,936.4,764,942],
+    [739,942,753,957],[774.5,942,780.7,957],[808,942,814.5,957],[722.6,957,741.5,1025],
+    [759,957,829,977.5],[778,977.5,784.3,989],[805.9,977.5,812.5,989],[746,989,784.3,1008],
+    [805.9,989,842,1008],[784.3,995,805.9,1008],[778,1008,810.5,1012],[741.5,1008,778,1025],
+    [810.5,1008,847,1025],[847,957.5,865.2,1025],[810,871.3,826,875],[779,818,783,830.7],
+    [805,818,810,830.7]);
+  add('auditorium','文萃报告厅','teaching',14,[725,882.9,770.3,928.2]);
+  add('art','文博中心','landmark',21,[919,809,1100.2,877.9],[919,804.4,1005,809]);
+  add('gym','文化体育中心','landmark',24,[1003,949.5,1096,1015],[1000,941.3,1048,949.5],[1096,949.5,1101.3,976],[1003,1015,1031,1018.5]);
+  zone='西南区';
+  for(const [k,a,b,r] of [['A',1299.2,1313.6,335.1],['B',1261.8,1276.6,335.3],['C',1205.2,1220.1,335.3],['D',1168.2,1183.4,329],['E',1131.8,1146.7,335.3]]){
+    dorm('ST'+k,'疏桐园 '+k,16,[k==='D'?268:267.6,a,r,b]);
+  }
+  dorm('ZSA','至善园 A',17,[272.4,1591.5,336.6,1608.2],[272.4,1578,279.8,1591.5],[310.5,1588,318,1591.5]);
+  dorm('ZSB','至善园 B',17,[272.4,1539,327,1555.3],[272.4,1555.3,279.8,1578],[320,1555.3,327,1569.5],[327,1565,331.5,1572],
+    [311.5,1536.1,317.5,1539]);
+  dorm('BY','博雅园',18,[363.5,1588.5,433.5,1605.9],[433.5,1596.5,457.5,1605.9],[442,1577.5,460.3,1596.5],[449.5,1573.3,460.3,1577.5],
+    [359.5,1594,363.5,1605.9],[350.6,1593.8,359.5,1598.5],[385.5,1583.5,390,1588.5]);
+  add('south','南区食堂','canteen',12,[273,1460.7,320.5,1528.4],[320.5,1460.7,323.1,1467],[320.5,1516.9,322.8,1528.4]);
+  // 求实路贴近东南弧角。南侧圆角仅拟合至 z=1195，为示意路宽留余地。
+  add('science','理科教学楼','teaching',19,[536.6,1133,663.9,1146.5],[557.5,1146.5,569.5,1172],[610,1146.5,626.7,1172],[557.5,1172,659,1193.5],
+    [580,1146.5,598,1158.5],[557.5,1128.9,627,1133],[653.5,1167.5,663.9,1172],[642,1193.5,653,1195]);
+  add('physics','物理实验中心','lab',15,[505.5,1280.5,573.5,1305],[512.5,1248,526,1280.5],[508,1230.5,574.1,1248],[529.5,1228,574.1,1230.5],
+    [526,1248,559,1252.5],[500.7,1290,505.5,1305],[505.5,1305,559,1307.4]);
+  add('scienceLab','理学楼','lab',20,[598.1,1210.7,654.5,1229],[605.5,1229,614,1293],[636,1229,644,1293],[598.1,1251.5,654.5,1269.5],
+    [598.1,1293,658.6,1311.1],[644,1229,653,1237],[644,1269.5,652,1280]);
+  add('chemistry','化学实验中心','lab',14,[505.1,1359.4,564.3,1380],[508,1380,531,1418.1],[539.6,1393.8,561.1,1416.9],[531,1380,533.5,1403]);
+  add('structure','先进结构技术研究院','lab',16,[578.7,1350.5,638.5,1398.7],[638.5,1360.5,663.5,1408.5]);
+  add('industry','工业生态楼','lab',16,[600.6,1423,663.1,1446],[600.6,1488,663.1,1511],[646.5,1446,658.5,1488],[646.5,1511,658.5,1550],
+    [636,1550,663.1,1605.3],[500.1,1586,626.3,1605.9],[576.8,1574.9,591.7,1586]);
+  add('power','配电室','other',6,[276.3,1360,297.7,1369],[308.5,1360,326.1,1377.6],[276.3,1369,283,1374.6]);
+  zone='东南区';
+  add('front1','前沿交叉科学研究院北楼','lab',20,[731.6,1132.7,865.7,1157],[731.6,1157,757,1193]);
+  add('xin','信创楼 A','lab',23,[893.3,1147.3,1089.1,1192.5],[1057,1192.5,1089.1,1232.5]);
+  add('front2','前沿交叉科学研究院南楼','lab',17,[731.1,1373.5,841.7,1393.5],[731.1,1393.5,752,1458],[785.5,1414.7,842,1458.9],[752,1434.3,785.5,1451.1],
+    [817.4,1393.5,825.7,1414.7]);
+  add('practice','大学生工程训练实践中心','lab',14,[730.7,1555.7,842.8,1574],[746,1574,827.5,1583.5],[731,1583.5,842,1611.8]);
+  const dorms=buildings.filter(v=>v.kind==='dorm');
+  const depots=['north','south','east','qin'].map(key=>byId[key]);
+  const Atlas={buildings,byId,dorms,depots};
+  globalThis.Atlas=Atlas;
+  if(typeof module!=='undefined')module.exports=Atlas;
+})();
+
+</script>
+<script>
+/* 智援 · 良乡全校推演。只读 Atlas 的宿舍与食堂数据，不调用六栋实验的求解器。
+ * 坐标为校图长边 1850 像素时的 [x,z]，左上为原点，向东/南为正。比例只是假设。
+ * 校图不能证明路口实际开放、楼门位置、坡度和过街权限。gate、bridge 仅用于课堂推演。
+ * 不将紧急消防车出入口作为跨区通道。道路采用双向线段，未建模积水、拥堵和上下楼。
+ */
+(function(host){
+  'use strict';
+  const A=host.Atlas || (typeof require==='function' && require('./atlas.js'));
+  const dorms=A.dorms,depots=A.depots,scale=1.16;
+  const speed=60,load=.25,handoff=.25;
+  const starts=['north','north','south','south','east','qin'];
+  const stock=[10,8,4,4]; // 北部 10 栋、西南 8 栋、甘棠园和勤园各 4 栋
+  const nodes={},edges=[],widths={main:9.2,local:5,gate:5,bridge:5.6,access:2.7};
+  const designated={
+    'WestLakeN/WestLakeS':'lakeWest','EastLakeN/EastLakeS':'lakeEast',
+    'Bridge0/Bridge1':'bridgeN','Bridge1/Bridge2':'bridge','Bridge2/Bridge3':'bridgeS',
+    'NorthGate/SouthGate':'gateWest','WestGate/EastGate':'gateEast',
+    'SWGate/SEGate':'gateSouth','PowerE/SouthBase':'southCourt',
+    'QySW/PlazaE':'plaza','EastCafe/EastField':'eastField'
+  };
+  function point([id,x,z]){
+    if(nodes[id])throw Error('重复节点 '+id);
+    nodes[id]=[x,z];return id;
+  }
+  function street(kind,name,...points){
+    const ids=points.map(p=>typeof p==='string'?p:point(p));
+    for(let i=1;i<ids.length;i++){
+      const a=ids[i-1],b=ids[i],p=nodes[a],q=nodes[b];
+      if(!p||!q)throw Error('缺少路口 '+a+' / '+b);
+      const id=kind==='access'?'to_'+b:designated[a+'/'+b]||a+'_'+b;
+      edges.push({id,a,b,name,kind,width:widths[kind],meters:scale*Math.hypot(q[0]-p[0],q[1]-p[1])});
+    }
+  }
+  const main=(name,...points)=>street('main',name,...points);
+  const local=(name,...points)=>street('local',name,...points);
+  const stop=(from,id,x,z)=>street('access',A.byId[id].name+'接驳',from,[id,x,z]);
+  function height(x,z){
+    if(Math.abs(x-430)>3.2||z<1032||z>1124)return 0;
+    return 5.6*Math.min(1,(z-1032)/28,(1124-z)/27);
+  }
+
+  // 西北区北侧。北湖湖滨步道和水上栈桥不加入通行图。
+  local('北侧环路',['TopW',265,256],['TopM',488,256],['Top1',554,260],
+    ['Top2',625,271],['Top3',660,287],['TopE',671,299]);
+  local('丹枫园、劲松园北路',['DfNW',265,344],['DfB',317,344],['DfC',399,344],
+    ['DfNE',488,344],['JsC',541,344],['JsN',590,344],['JsB',628,344],['JsNE',671,344]);
+  local('丹枫园南路',['DfW',265,408],['DfA',310,408],['DfE',488,408]);
+  local('劲松园南路','DfE',['JsS',590,408],['JsA',616,408],['JsE',671,408]);
+  local('劲松园中路','JsN','JsS');
+  main('团结路',['WestLakeN',265,477],['LakeView',304,477],['LakeN',488,477],['EastLakeN',671,477]);
+  local('丹枫园西路','TopW','DfNW','DfW','WestLakeN');
+  main('明理大道北段','TopM','DfNE','DfE','LakeN',['LakeCourts',488,593]);
+  local('劲松园东环路','TopE','JsNE','JsE','EastLakeN');
+  stop('DfA','DFA',310,440);stop('DfB','DFB',317,361);stop('DfC','DFC',399,362);
+  stop('JsA','JSA',616,428);stop('JsB','JSB',628,356);stop('JsC','JSC',541,357);
+  local('北湖西环路','WestLakeN',['WestLakeS',265,768]);
+  local('北湖东环路','EastLakeN',['EastLakeS',671,768]);
+  local('北湖观景区北路','LakeView',['LakeNW',304,593],'LakeCourts');
+
+  // 静园、北区食堂、教学区。通行线沿校园示意图的留白通道布置。
+  main('勤奋路西段','WestLakeS',['JingN',376,768],['MingN',488,768],'EastLakeS',['WestGate',681,768]);
+  local('静园西环路','WestLakeS',['JdW',265,827],['JcW',265,839],['JbW',265,988],['JaW',265,1000],['JingSW',265,1032]);
+  local('静园东侧路','JingN',['JdE',376,814],['JcE',376,834],['ClinicW',376,864],
+    ['Center',376,911],['FoodW',376,956],['JbE',376,988],['JaE',376,1005],['JingS',376,1032]);
+  local('静园 D 栋南路','JdW',['Jd',310,814],'JdE');
+  local('静园 C 栋北路','JcW',['Jc',309,834],'JcE');
+  local('静园 B 栋南路','JbW',['Jb',314,988],'JbE');
+  local('静园 A 栋北路','JaW',['Ja',314,1005],'JaE');
+  stop('Ja','JYA',314,1009);stop('Jb','JYB',314,985);stop('Jc','JYC',309,837);stop('Jd','JYD',310,812);
+  main('明理大道中段','MingN',['ClinicE',488,867],['LibraryN',488,911],['FoodE',488,956],['NorthBase',488,1032],['NorthGate',488,1054]);
+  local('校医院南路','ClinicW','ClinicE');
+  local('学生服务中心东路','Center','LibraryN');
+  local('北区食堂北路','FoodW',['FoodN',448,956],'FoodE');
+  stop('FoodN','north',448,960);
+  local('北区南环路','JingSW','JingS',['Bridge0',430,1032],'NorthBase',['LibraryS',671,1032]);
+  local('教学区东环路','EastLakeS',['TeachSE',671,867],'LibraryS');
+  local('综合教学楼南路','ClinicE','TeachSE');
+
+  // 东北区。博士后公寓仅作定位，不进入全校 26 个公寓交接点的清单。
+  street('gate','勤奋路两区门间过街（假设）','WestGate',['EastGate',708,768]);
+  main('勤奋路东段','EastGate',['EastMainW',717,768],['JinggongN',884,768],
+    ['JinggongTurn',947,768],['QySouth',1035,780],['CultureNE',1110,790]);
+  local('甘棠园西路','EastMainW',['GtSW',717,751],['GtW',717,696],['GtNW',717,592],['GtTop',717,532]);
+  local('甘棠园北路','GtTop',['GtMidN',789,532],['JinggongTop',884,532]);
+  local('球场北路','GtNW',['GtC',770,592],['GtMid',789,592],['GtD',815,592],['JinggongMid',884,592]);
+  local('甘棠园中路','GtMidN','GtMid',['EastCafe',789,643],['EastField',789,696],['GtMidS',789,751]);
+  local('球场南路','GtW',['GtB',770,696],'EastField',['GtA',815,696],['PlazaW',884,696]);
+  local('甘棠园南路','GtSW','GtMidS',['GtSE',884,751]);
+  stop('GtA','GTA',815,715);stop('GtB','GTB',770,715);stop('GtC','GTC',770,566);stop('GtD','GTD',815,566);
+  stop('EastCafe','east',779,643);
+  main('精工大道北段','JinggongTop','JinggongMid','PlazaW','GtSE','JinggongN');
+  local('勤园 D 栋南路','JinggongMid',['QyW',902,586],['QyD',939,586],['QyE',976,586]);
+  local('勤园 D 栋北路','QyW',['QyNW',902,558],['QyNE',976,558],'QyE');
+  local('下沉广场南路','PlazaW',['QySW',902,696],['PlazaE',976,696]);
+  local('勤园食堂西路','QyE',['QyCafeN',976,639],['QyCafe',976,661],'PlazaE');
+  local('勤园食堂北路','QyCafeN',['QyCafeE',1108,639]);
+  local('勤园东环路','QyNE',['PostNW',992,573],['PostNE',1023,573],['PostB',1037,593],
+    ['PostE',1097,593],['PostSE',1108,604],'QyCafeE',['QySE',1108,696],['QyEastS',1108,782],'CultureNE');
+  local('勤园 B 栋北路','PlazaE',['QyB',1006,696],['QyExit',1035,696],['QyC',1064,696],'QySE');
+  local('勤园 A 栋南路','QySW',['QyAW',902,747],['QyA',941,747],['QyAS',1035,747]);
+  local('勤园 B 栋东路','QyExit','QyAS','QySouth');
+  stop('QyD','QYD',939,584.5);stop('QyA','QYA',941,741);
+  stop('QyB','QYB',1006,697.5);stop('QyC','QYC',1064,680);
+  stop('QyCafe','qin',997,661);
+  local('文萃楼西路','EastMainW',['WencuiSW',717,1030]);
+  main('精工大道中段','JinggongN',['ArtW',884,904],['WencuiSE',884,1030]);
+  local('文体中心东路','CultureNE',['ArtE',1108,904],['GymE',1108,1030]);
+  local('文博中心南路','ArtW','ArtE');
+  local('文萃楼南路','WencuiSW','WencuiSE','GymE');
+
+  // 良乡东路的跨区通行仅选北理桥以及西北区南门与西南区北门之间的假设连接。
+  street('bridge','北理桥（通行待核）','Bridge0',['Bridge1',430,1060],['Bridge2',430,1097],['Bridge3',430,1124]);
+  street('gate','明理大道两区门间过街（假设）','NorthGate',['SouthGate',488,1102]);
+  local('西南区北环路',['TrackNW',259,1124],['TrackN',346,1124],'Bridge3',['MingS',488,1124],['ScienceN',671,1124]);
+  main('明理大道南段','SouthGate','MingS',['QiushiW',488,1198],['LabW',488,1315],
+    ['ChuangxinW',488,1342],['TennisE',488,1558],['WestBottom',488,1618]);
+  local('疏桐园西侧路','TrackNW',['StE',259,1153],['StD',259,1176],['StC',259,1198],
+    ['StB',259,1282],['StA',259,1294],['SouthW',259,1342]);
+  local('运动场西路','TrackN',['StSide',346,1153],['SouthCourt',348,1342]);
+  local('疏桐园 E 栋南路','StE',['StLeafE',297,1153],'StSide');
+  stop('StLeafE','STE',297,1149);stop('StD','STD',264,1176);
+  stop('StC','STC',294,1198);stop('StB','STB',294,1282);stop('StA','STA',294,1294);
+  main('创新路西段','SouthW','SouthCourt','ChuangxinW',['ChuangxinE',671,1342],['SWGate',680,1342]);
+  local('南区食堂西路','SouthW',['PowerW',265,1393],['SouthSW',265,1533],['ZhishanW',265,1618]);
+  local('南区食堂东路','SouthCourt',['PowerE',344,1393],['SouthBase',344,1491],['SouthSE',344,1533],['ZhishanE',344,1558],['Boyawest',344,1618]);
+  local('配电室南路','PowerW','PowerE');
+  local('至善园北路','SouthSW',['ZsB',300,1533],'SouthSE');
+  local('博雅园北路','ZhishanE',['ByGate',401,1558],'TennisE');
+  local('西南区南环路','ZhishanW',['ZsA',301,1618],'Boyawest','WestBottom',['IndustryE',671,1618]);
+  stop('SouthBase','south',325,1491);stop('ZsB','ZSB',300,1536);
+  stop('ZsA','ZSA',301,1612);stop('ByGate','BY',401,1585);
+  local('西南区东环路','ScienceN',['QiushiE',671,1198],['LabE',671,1315],'ChuangxinE','IndustryE');
+  local('求实路西段','QiushiW','QiushiE');
+  local('理学楼南路','LabW','LabE');
+
+  // 东南区未设交接点或假设取水点。沿待建设区外围走，不切穿地块。
+  street('gate','创新路两区门间过街（假设）','SWGate',['SEGate',704,1342]);
+  main('创新路东段','SEGate',['CampusSEW',717,1342],['JinggongS',882,1342],['CampusSEE',1101,1342]);
+  local('东南区北环路',['CampusNW',717,1125],['CampusNC',882,1125],['CampusNE',1101,1125]);
+  main('精工大道南段','CampusNC',['SELab',882,1196],['SEXin',882,1247],'JinggongS',
+    ['SELabS',882,1477],['SEBottom',882,1618]);
+  local('东南区西环路','CampusNW',['CrossLab',717,1196],'CampusSEW',['CrossLabS',717,1477],['CampusSW',717,1618]);
+  local('东南区东环路','CampusNE',['SEXinE',1101,1247],'CampusSEE',['CampusSE',1101,1618]);
+  local('东南区南环路','CampusSW','SEBottom','CampusSE');
+  local('前沿交叉科学研究院北路','CrossLab','SELab');
+  local('信创楼南路','SEXin','SEXinE');
+  local('前沿交叉科学研究院南路','CrossLabS','SELabS');
+
+  const scenarios=[
+    {id:'open',name:'全路开放',closed:[],note:'校图上的跨区连接暂按可通行处理，待现场核验。'},
+    {id:'lakeWest',name:'北湖西环路',closed:['lakeWest'],note:'西侧中断，比较东侧绕行与跨区支援。'},
+    {id:'lakeEast',name:'北湖东环路',closed:['lakeEast'],note:'东侧中断，比较由西侧前往北部宿舍的代价。'},
+    {id:'bridge',name:'北理桥',closed:['bridge'],note:'北理桥不可用，仅保留明理大道两门之间的假设过街。'},
+    {id:'gateWest',name:'明理大道过街',closed:['gateWest'],note:'西北区与西南区之间暂只保留北理桥。'},
+    {id:'gateEast',name:'勤奋路过街',closed:['gateEast'],note:'西北区东门至东北区西门的假设通道中断。'},
+    {id:'isolate',name:'北湖两侧同时中断',closed:['lakeWest','lakeEast'],note:'丹枫园和劲松园均与四处库存失去连接。'},
+    {id:'dorm',name:'疏桐园 A 接驳',closed:['to_STA'],note:'该楼仅设置一处示意接驳点，需现场核实其他入口。'}
+  ];
+
+  // 用每个取水点作源点求无向最短路，同时保留前驱，供逐趟回放。
+  const ids=Object.keys(nodes),edgeIds=new Set(edges.map(e=>e.id));
+  const supply=depots.map(p=>p.id),targets=dorms.map(d=>d.id);
+  const D=targets.length,P=supply.length,R=starts.length,service=(load+handoff)*speed;
+  const EPS=1e-7;
+  function routesFrom(links,source){
+    const remaining=new Set(ids), dist=Object.fromEntries(ids.map(id=>[id,Infinity])), parent={};
+    dist[source]=0;
+    while(remaining.size){
+      let best=Infinity,here;
+      for(const id of remaining)if(dist[id]<best){best=dist[id];here=id;}
+      if(!here)break;
+      remaining.delete(here);
+      for(const [next,length] of links[here]){
+        if(dist[next]>best+length+EPS){
+          dist[next]=best+length;
+          parent[next]=here;
+        }
+      }
+    }
+    return {dist,toDepot(id){
+      if(!Number.isFinite(dist[id]))throw Error('试图连接不可达节点 '+id);
+      const route=[id];
+      while(id!==source){id=parent[id];route.push(id);}
+      return route;
+    }};
+  }
+  function graph(closed){
+    const blocked=new Set(closed);
+    for(const id of blocked)if(!edgeIds.has(id))throw Error('未知路段 '+id);
+    const adj=Object.fromEntries(ids.map(id=>[id,[]]));
+    for(const {id,a,b,meters} of edges){
+      if(blocked.has(id))continue;
+      adj[a].push([b,meters]);adj[b].push([a,meters]);
+    }
+    return supply.map(id=>routesFrom(adj,id));
+  }
+  // 一项任务用 p*D+d 编码。表项含空手去库、送至公寓、取货与交接的等效距离。
+  const initial=starts.map(id=>D+supply.indexOf(id));
+  function travel(trees){
+    return [...targets,...supply].map(from=>{
+      const row=new Float64Array(D*P);
+      for(let p=0;p<P;p++)for(let d=0;d<D;d++){
+        row[p*D+d]=trees[p].dist[from]+trees[p].dist[targets[d]]+service;
+      }
+      return row;
+    });
+  }
+  // 先空闲的配送员先挑选从当前位置经有水的库到楼下合计最短的可行一趟。
+  function nearest(cost,counts,demand){
+    const left=counts.slice(),todo=demand.slice(),time=starts.map(()=>0),at=initial.slice();
+    const plan=starts.map(()=>[]);
+    while(true){
+      let who=-1;
+      for(let i=0;i<R;i++)if(Number.isFinite(time[i])&&(who<0||time[i]<time[who]-EPS))who=i;
+      if(who<0)break;
+      const row=cost[at[who]];
+      let job=-1,best=Infinity;
+      for(let d=0;d<D;d++)if(todo[d])for(let p=0;p<P;p++)if(left[p]){
+        const t=p*D+d;
+        if(row[t]<best-EPS){job=t;best=row[t];}
+      }
+      if(job<0){time[who]=Infinity;continue;}
+      plan[who].push(job);at[who]=job%D;time[who]+=best;
+      left[Math.floor(job/D)]--;todo[job%D]=0;
+    }
+    return plan;
+  }
+  // 第二个初始分工先安排离有水库最远的需求，逐单给预计最早完成的人。
+  // 采用相同的送达楼栋集合，特别是在缺水或某一片区隔离时保持比较口径。
+  function distantFirst(cost,counts,baseline){
+    const left=counts.slice(),time=starts.map(()=>0),at=initial.slice(),plan=starts.map(()=>[]);
+    const list=baseline.flat().map(job=>{
+      const d=job%D;
+      return {d,dist:Math.min(...counts.map((q,p)=>q?cost[D+p][p*D+d]:Infinity))};
+    }).sort((a,b)=>b.dist-a.dist||a.d-b.d);
+    for(const {d} of list){
+      let best=Infinity,who=-1,job=-1;
+      for(let i=0;i<R;i++)for(let p=0;p<P;p++)if(left[p]){
+        const t=p*D+d,finish=time[i]+cost[at[i]][t];
+        if(finish<best-EPS){best=finish;who=i;job=t;}
+      }
+      if(who<0)throw Error('缺少可用库存 '+targets[d]);
+      plan[who].push(job);at[who]=d;time[who]=best;left[Math.floor(job/D)]--;
+    }
+    return plan;
+  }
+  function better(max,total,sq,b){
+    if(Math.abs(max-b.max)>EPS)return max<b.max;
+    if(Math.abs(total-b.total)>EPS)return total<b.total;
+    return sq<b.sq-EPS;
+  }
+  // 两个初始分工分别做局部搜索。移动一趟、交换两趟、互换取货库、换用剩余库存。
+  // 只接受严格改进，优先最晚完成，再比总路程和各人用时平方和。非全局最优证明。
+  function improve(seed,cost,counts){
+    function score(plan){
+      let max=0,total=0,sq=0;
+      for(let i=0;i<R;i++){
+        let pos=initial[i],t=0;
+        const route=plan[i];
+        for(let j=0;j<route.length;j++){
+          const job=route[j];
+          t+=cost[pos][job];pos=job%D;
+        }
+        if(!Number.isFinite(t))return;
+        if(t>max)max=t;
+        total+=t;sq+=t*t;
+      }
+      if(!best||better(max,total,sq,best))best={max,total,sq,plan:plan.map(r=>r.slice())};
+    }
+    let best;
+    score(seed);
+    for(let iteration=0;iteration<32;iteration++){
+      const previous=best,plan=previous.plan.map(a=>a.slice()),left=counts.slice();
+      for(const route of plan)for(const t of route)left[Math.floor(t/D)]--;
+      for(let a=0;a<R;a++)for(let i=0;i<plan[a].length;i++){
+        const ra=plan[a],u=ra[i];
+        // 允许改派给任何人，也允许同一人调整顺序。
+        ra.splice(i,1);
+        for(let b=0;b<R;b++){
+          const rb=plan[b];
+          for(let j=0;j<=rb.length;j++){
+            if(a===b&&i===j)continue;
+            rb.splice(j,0,u);score(plan);rb.splice(j,1);
+          }
+        }
+        ra.splice(i,0,u);
+        for(let p=0;p<P;p++)if(left[p]&&Math.floor(u/D)!==p){
+          ra[i]=p*D+u%D;score(plan);ra[i]=u;
+        }
+        for(let b=a;b<R;b++){
+          const rb=plan[b];
+          for(let j=b===a?i+1:0;j<rb.length;j++){
+            const v=rb[j];
+            ra[i]=v;rb[j]=u;score(plan);
+            if(Math.floor(v/D)!==Math.floor(u/D)){
+              ra[i]=v-v%D+u%D;rb[j]=u-u%D+v%D;score(plan);
+              ra[i]=u-u%D+v%D;rb[j]=v-v%D+u%D;score(plan);
+            }
+            ra[i]=u;rb[j]=v;
+          }
+        }
+      }
+      if(previous===best)break;
+    }
+    return best;
+  }
+  function detail(plan,trees,demand,counts){
+    let meters=0;
+    const times=targets.map(()=>null);
+    const routes=plan.map((jobs,i)=>{
+      let from=starts[i],clock=0;
+      return jobs.map(job=>{
+        const p=Math.floor(job/D),d=job%D,depot=supply[p],dorm=targets[d];
+        const tree=trees[p],back=tree.toDepot(from),out=tree.toDepot(dorm).reverse();
+        const start=clock,pickup=start+tree.dist[from]/speed;
+        const length=tree.dist[from]+tree.dist[dorm];
+        clock=pickup+load+tree.dist[dorm]/speed+handoff;
+        const task={from,depot,dorm,start,pickup,finish:clock,meters:length,
+          path:back.concat(out.slice(1)),pickupIndex:back.length-1};
+        times[d]=clock;meters+=length;from=dorm;
+        return task;
+      });
+    });
+    const missed=targets.filter((id,d)=>demand[d]&&times[d]==null);
+    const unreachable=missed.filter(id=>trees.every(t=>!Number.isFinite(t.dist[id])));
+    const reasons=targets.map((id,d)=>{
+      if(!demand[d]||times[d]!=null)return null;
+      if(unreachable.includes(id))return '道路不通';
+      const cap=trees.reduce((n,t,p)=>n+(Number.isFinite(t.dist[id])?counts[p]:0),0);
+      return cap<counts.reduce((a,b)=>a+b,0)?'分区缺水':'库存不足';
+    });
+    const served=times.filter(t=>t!=null);
+    const last=served.length&&!missed.length?Math.max(...served):null;
+    // end 仅是动画时间轴长度。无任务时保持从 0 开始，未达时刻和全体送齐时刻仍为 null。
+    return {routes,times,meters,last,missed,reasons,unreachable,starts:starts.slice(),
+      end:served.length?Math.max(...served):0,covered:served.length};
+  }
+  function solve(options={}){
+    const {closed=[],stock:counts=stock,demand=targets.map(()=>1)}=options;
+    if(!Array.isArray(counts)||counts.length!==P||!counts.every(v=>Number.isSafeInteger(v)&&v>=0))
+      throw Error('每处储备点须填写非负整数批数');
+    if(!Array.isArray(demand)||demand.length!==D||!demand.every(v=>v===0||v===1))
+      throw Error('各楼首批需求为 0 或 1');
+    const trees=graph(closed),cost=travel(trees),baseline=nearest(cost,counts,demand);
+    const a=improve(baseline,cost,counts),b=improve(distantFirst(cost,counts,baseline),cost,counts);
+    const chosen=better(b.max,b.total,b.sq,a)?b:a;
+    return [detail(baseline,trees,demand,counts),detail(chosen.plan,trees,demand,counts)];
+  }
+  const Network={nodes,edges,dorms,depots,scale,starts,stock,speed,load,handoff,height,scenarios,solve};
+  host.Network=Network;
+  if(typeof module!=='undefined')module.exports=Network;
+})(globalThis);
+
+</script>
+<script>
+/* 独立工具与演示共用的计算结果。来自地址栏的参数须先经白名单核对。 */
+(function(root){
+'use strict';
+const add=a=>a.reduce((x,y)=>x+y,0);
+const mins=x=>x==null?'未送齐':x.toFixed(2);
+const presets={
+  campus:Network.scenarios,
+  local:[['open','全路开放'],['cross','下沉广场南路'],['w3','东区食堂北段'],['s1','勤园 B 栋北路西段'],['ga','甘棠园 A 栋接驳']].map(([id,name])=>({id,name,closed:id==='open'?[]:[id]}))
+};
+function create(hash=''){
+  const p=new URLSearchParams(hash.replace(/^#/,'')),wide=p.get('scope')==='campus';
+  const scope=wide?'campus':'local', map=wide?Network:Campus;
+  const base=wide?[10,8,4,4]:[2,1,3],limit=wide?26:12;
+  const stock=(p.get('stock')||'').split(','),bits=p.get('demand')||'';
+  const initial=stock.length===base.length&&stock.every(s=>/^\d{1,2}$/.test(s)&&+s<=limit)&&add(stock.map(Number))<=(wide?104:12)?stock.map(Number):base.slice();
+  const blocked=new Set(p.has('closed')?p.get('closed').split(','):wide?[]:['cross']);
+  const closed=map.edges.filter(e=>blocked.has(e.id)).map(e=>e.id);
+  const starts=wide?Network.starts:[map.start,map.start];
+  const names=Object.fromEntries([...map.dorms,...map.depots].map(d=>[d.id,d.name]));
+  const edges={};for(const e of map.edges)edges[e.a+'/'+e.b]=edges[e.b+'/'+e.a]=e;
+  return {wide,scope,map,limit,base,closed,starts,names,edges,presets:presets[scope],
+    stock:initial,manual:!wide,
+    demand:bits.length===map.dorms.length&&/^[01]+$/.test(bits)?Array.from(bits,Number):map.dorms.map(()=>1),
+    method:!wide&&p.get('method')==='0'?2:p.get('method')===(wide?'0':'1')?0:1};
+}
+function encode(s){
+  return '#scope='+s.scope+'&stock='+s.stock.join(',')+'&demand='+s.demand.join('')+'&closed='+s.closed.join(',')+'&method='+(s.method===2?0:s.method+(s.wide?0:1));
+}
+function update(s){
+  if(s.wide)s.results=Network.solve(s);
+  else{
+    const [manual,nearest,joint]=Solver.solve(Campus,s);
+    s.results=s.manual?[nearest,joint,manual]:[nearest,joint];
+  }
+  s.total=add(s.demand);
+  s.available=add(s.stock);
+  s.cases=s.results.map(r=>({...r,byDorm:Object.fromEntries(r.routes.flatMap((line,who)=>line.map((t,k)=>[t.dorm,{who,k,t}])))}));
+  return s;
+}
+function roads(s,ids){
+  const list=[];
+  for(let k=1;k<ids.length;k++){
+    const e=s.edges[ids[k-1]+'/'+ids[k]];
+    if(list[list.length-1]!==e.name)list.push(e.name);
+  }
+  return list.join(' → ')||'原地取水';
+}
+function rider(s,i){return s.wide?'骑手 '+(i+1):'骑手'+(i?'乙':'甲')}
+function csv(s){
+  const rows=[
+    ['智援 · 课堂仿真',s.wide?'全校':'六栋楼',['就近派单','统筹分工','模拟人工清单'][s.method],'低速 60 米/分钟，取水、交接各 15 秒，未实测'],
+    ['备水量（箱）',...s.map.depots.map((p,i)=>p.name+' '+s.stock[i])],
+    ['封闭路段',...(s.closed.length?s.closed.map(id=>s.map.edges.find(e=>e.id===id).name+'〔'+id+'〕'):['无'])],
+    ['方案','需求点数','已送达','全部送齐（分）','总里程（米）'],
+    ...s.results.map((r,i)=>[['就近','统筹','模拟人工清单'][i],s.total,s.total-r.missed.length,s.total?mins(r.last):'无需求',r.meters.toFixed(1)]),
+    [],['交接点','就近（分）','统筹（分）',...(s.manual?['人工模拟（分）']:[]),'当前方案骑手','趟次'],
+    ...s.map.dorms.map(({id,name},i)=>{
+      const job=s.cases[s.method].byDorm[id];
+      return [name,...s.results.map(r=>!s.demand[i]?'无需求':r.reasons[i]||mins(r.times[i])),job?rider(s,job.who):'',job?job.k+1:''];
+    }),[],['骑手','趟次','从哪里出发','取水点','交接点','出发（分）','抵达取水点（分）','交接完成（分）','里程（米）','空车路线','载水路线','节点顺序']
+  ];
+  s.results[s.method].routes.forEach((line,i)=>{
+    if(!line.length)rows.push([rider(s,i),'待命',s.names[s.starts[i]]]);
+    line.forEach((t,k)=>rows.push([rider(s,i),k+1,s.names[t.path[0]],s.names[t.depot],s.names[t.dorm],mins(t.start),mins(t.pickup),mins(t.finish),t.meters.toFixed(1),roads(s,t.path.slice(0,t.pickupIndex+1)),roads(s,t.path.slice(t.pickupIndex)),t.path.join(' → ')]));
+  });
+  return '\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+}
+root.Planning={create,encode,update,roads,mins,rider,csv,colors:['#2265df','#dc5a28','#8547ca','#007461','#ae397e','#9c6712']};
+})(globalThis);
+
+</script>
+<script>
+/* 校图坐标直接投影，底图只作定位。封路与任务路径均使用求解器原有路段。 */
+(function(root){
+'use strict';
+const {colors}=Planning;
+const rect=(x,y,w,h,fill,rx=0,attrs='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${attrs}/>`;
+const dot=(x,y,r,fill,attrs='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${attrs}/>`;
+const text=(x,y,label,size,fill='#254846',extra='')=>`<text text-anchor="middle" x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${extra}>${label}</text>`;
+const line=(a,b,stroke,w,extra='')=>`<path d="M${a}L${b}" fill="none" stroke="${stroke}" stroke-width="${w}" ${extra}/>`;
+function court([l,t,r,b],fill){
+  const w=r-l,h=b-t;
+  return rect(l,t,w,h,fill,5)+rect(l+7,t+7,w-14,h-14,'none',1,'stroke="white" stroke-opacity=".8" stroke-width="3"')+
+    line([l+7,t+h/2],[r-7,t+h/2],'#fffffe',3)+dot(l+w/2,t+h/2,16,'none','stroke="#fff" stroke-width="2"')+
+    [t+7,b-42].map(y=>rect(l+w*.37,y,w*.26,35,'none',1,'stroke="white" stroke-width="3"')).join('');
+}
+function base(wide){
+  const parts=wide?Atlas.buildings:Architecture.buildings;
+  let a='';
+  if(!wide){
+    for(const [x,y,w,h] of [[63,260,800,1160],[981,403,376,656],[1424,508,607,527],[976,1110,622,154]])
+      a+=rect(x,y,w,h,'#d9e9db',33);
+    a+='<path d="M500,-400H4200V175Q2000,330 1210,169Q800,66 700,-89Z" fill="#b7dce5" stroke="#aed1d9" stroke-width="10"/>';
+    a+=Architecture.courts.map(c=>court(c,'#a2cebc')).join('');
+    a+=rect(1018,629,282,268,'#cbd8d5',8)+rect(1034,646,250,233,'#eef1ea',5);
+    for(let i=0;i<3;i++)a+=rect(1042+i*81,660,73,185,'#80bfc9',2)+[668,691,750,811,836].map(y=>line([1048+i*81,y],[1109+i*81,y],'white',2)).join('')+rect(1048+i*81,668,61,168,'none',0,'stroke="#fff" stroke-width="2"');
+    a+=rect(1019,914,212,115,'#bdceca',9)+rect(1032,927,186,89,'#f0f1e7',6);
+    for(let k=0;k<6;k++)a+=line([1033+4*k,928],[1033+4*k,1016],'#c4d0c8',2);
+    a+=text(1150,982,'下沉广场',29,'#6a7c75');
+    a+=text(842,767,'精 工 大 道',37,'#7a958b','transform="rotate(-90 842 767)" letter-spacing="9"');
+    a+=text(625,265,'甘棠园北路',33,'#7a958b','letter-spacing="6"');
+  }else{
+    for(const [x,y,w,h] of [[250,246,431,788],[704,520,418,521],[243,1112,437,517],[705,1112,410,511]])a+=rect(x,y,w,h,'#ddeadf',23);
+    a+='<path fill="#abd7e1" d="M279,694Q320,610 425,619Q506,629 528,525Q583,491 642,546Q652,593 632,640Q595,722 468,731Q303,767 279,694"/>';
+    a+=text(487,691,'北 湖',31,'#428198');
+    a+=rect(358,1146,120,186,'#d6baa8',58)+rect(368,1156,100,166,'#99c7ae',49)+rect(375,1164,86,150,'none',7,'stroke="#fff" stroke-width="2"');
+    a+=rect(531,532,31,60,'#a1cfc2',3)+rect(798,600,77,86,'#96c8b6',3)+rect(906,603,53,48,'#a4cdd4',4);
+    a+=text(705,1092,'良 乡 东 路',26,'#80958e','letter-spacing="8"');
+  }
+  let seed=200;
+  const rnd=()=>((seed=seed*48271%2147483647)/2147483647);
+  const rows=wide?[[233,282,233,1015],[692,318,692,736],[695,858,695,1020],[698,1144,698,1608],[1140,532,1140,1030],[695,800,695,1023],[1140,1146,1140,1610],[228,1150,228,1618],[283,328,651,328],[263,1101,409,1101],[527,1148,527,1318],[250,1645,1106,1645]]:[[421,603,421,1057],[500,620,500,1060],[181,1119,403,1119],[548,464,716,464],[954,641,954,1029],[1345,607,1345,1018],[1615,1035,1913,1035],[968,1367,1679,1367],[1406,382,1932,382],[852,334,852,524],[305,548,425,548],[1727,847,1939,847],[1762,1118,1953,1118],[229,1409,805,1409],[1402,1268,1589,1268],[796,613,796,1036],[1009,376,1348,376],[719,1168,735,1168]];
+  const factor=wide?.5:1;
+  for(const [x,y,xx,yy] of rows){
+    const count=Math.ceil(Math.hypot(xx-x,yy-y)/(37*factor));
+    for(let k=0;k<count;k++){
+      const X=x+(xx-x)*k/count+(rnd()-.5)*9,Y=y+(yy-y)*k/count+(rnd()-.5)*8,r=(11+rnd()*8)*factor;
+      a+=dot(X+2*factor,Y+5*factor,r,'#c4d9c9')+dot(X,Y,r,rnd()>.55?'#a8ceac':'#abd2ba')+dot(X-r*.2,Y-r*.29,r*.65,'#bfdcc2');
+    }
+  }
+  for(const b of parts){
+    const live=(wide?Network:Campus).dorms.some(d=>d.id===b.id);
+    const depot=(wide?Network:Campus).depots.some(d=>d.id===b.id);
+    const tint=depot?'#a4d3bd':live?'#fbf9ef':'#d3dcd8';
+    for(const [x,y,r,d] of b.parts)a+=rect(x+2*factor,y+10*factor,r-x,d-y,live?'#c5c9be':'#c1cfc8',factor*5);
+    for(const [x,y,r,d] of b.parts)a+=rect(x,y,r-x,d-y,tint,factor*4);
+    if(!wide){
+      const [x,y,r,d]=b.parts[0];
+      if(r-x>100)for(let k=x+9;k<r-19;k+=21)a+=rect(k,d-7,11,5,live?'#bfccc9':'#b5c9be',1);
+    }
+  }
+  return a;
+}
+const cache={};
+function draw(s,focus,w,h,view){
+  if(!(w>0&&h>0))return '';
+  const wide=s.wide,map=s.map,res=s.cases[s.method],zoom=view.zoom;
+  const nodes=wide?map.nodes:Object.fromEntries(Object.entries(map.nodes).map(([id,[x,y]])=>[id,[x/.24+1200,y/.24+832]]));
+  const ratio=Math.max(...(wide?[1270/w,1450/h]:[2070/w,1220/h]))/zoom;
+  const width=w*ratio,height=h*ratio;
+  view.ratio=ratio;
+  const center=wide?[673,931]:[1043,827];
+  const bx=center[0]-width/2+view.dx,by=center[1]-height/2+view.dy;
+  const px=(n,cap)=>Math.min(n*ratio,cap);
+  const blocked=new Set(s.closed);
+  const pos=e=>[nodes[e.a],nodes[e.b]];
+  const normal=wide?10:46;
+  const roadwidth=e=>wide?(e.kind==='access'?6:e.kind==='main'?16:normal):normal;
+  const id2edge=Object.fromEntries(map.edges.map(e=>[e.id,e]));
+  let body=cache[s.scope]??(cache[s.scope]=base(wide));
+  for(const edgeColor of ['#cad7cf','#fffef9']){
+    for(const e of map.edges)body+=line(...pos(e),edgeColor,roadwidth(e)+(edgeColor==='#cad7cf'?(wide?3:7):0));
+  }
+  const strokes={},active=focus&&res.routes[focus.i][focus.k];
+  const routes=res.routes;
+  routes.forEach((line,i)=>line.forEach((t,k)=>{
+    const selected=active&&active===t;
+    for(let j=1;j<t.path.length;j++){
+      const from=t.path[j-1],to=t.path[j],e=s.edges[from+'/'+to];
+      const pick=j<=t.pickupIndex;
+      const key=e.id;
+      if(!strokes[key])strokes[key]={};
+      if(active&&!selected)continue;
+      // 同一路段可能先空车去库、再原路载水折返；单趟视图分成两条线。
+      const lane=active?i+':'+Number(pick):i,old=strokes[key][lane];
+      if(!old||old.pick)strokes[key][lane]={i,from,to,pick};
+    }
+  }));
+  const sw=wide?px(active?4.5:3,active?11:7):px(active?6:5,22);
+  for(const [key,o] of Object.entries(strokes)){
+    const group=Object.values(o),[a,b]=pos(id2edge[key]),dx=b[0]-a[0],dy=b[1]-a[1],mag=Math.hypot(dx,dy);
+    group.forEach(({i,from,to,pick},slot)=>{
+      const span=sw*(active?1.55:1)*(slot-(group.length-1)/2),sx=dy*span/mag,sy=-dx*span/mag;
+      const shift=id=>[nodes[id][0]+sx,nodes[id][1]+sy];
+      const f=shift(from),t=shift(to);
+      body+=line(f,t,colors[i],sw,pick&&active?'stroke-dasharray="'+(sw*1.4)+' '+(sw*1.35)+'"':'');
+      if(!pick&&mag>sw*6&&(!wide||active)){
+        const angle=Math.atan2(t[1]-f[1],t[0]-f[0])*180/Math.PI;
+        body+=`<path d="M-1,-1L.3,0L-1,1" stroke="white" fill="none" stroke-width=".72" transform="translate(${(f[0]+t[0])/2} ${(f[1]+t[1])/2}) rotate(${angle}) scale(${sw*.42})"/>`;
+      }
+    });
+  }
+  let crosses='';
+  for(const id of blocked){
+    const [a,b]=pos(id2edge[id]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,r=px(10,wide?23:48);
+    body+=line(a,b,'#c43d3d',sw*1.15,'stroke-dasharray="'+sw*1.2+' '+sw*1.6+'"');
+    crosses+=`<g data-road="${id}"><title>重开${id2edge[id].name}</title>`+dot(x,y,r,'#c13a37','stroke="#fff" stroke-width="'+r*.15+'"')+line([x-r*.38,y-r*.38],[x+r*.38,y+r*.38],'white',r*.2)+line([x-r*.38,y+r*.38],[x+r*.38,y-r*.38],'white',r*.2)+'</g>';
+  }
+  if(wide){
+    const large=px(14,44);
+    for(const [x,y,name] of [[363,310,'丹枫园'],[598,315,'劲松园'],[794,502,'甘棠园'],[1010,514,'勤园'],[184,924,'静园'],[154,1220,'疏桐园'],[152,1582,'至善园'],[545,1599,'博雅园']])
+      body+=text(x,y,name,large,'#486457','stroke="#edf3ee" stroke-width="7" paint-order="stroke"');
+  }
+  let tags='';
+  const localLabels={GD:[625,401],GA:[651,1255],D:[1186,516],A:[1190,1265],B:[1504,1157],C:[1785,963]};
+  for(const [d,{id,name}] of map.dorms.entries()){
+    const [x,y]=nodes[id],job=res.byDorm[id],r=px(7.2,wide?13:34),tone=!s.demand[d]?'#9ca8a4':job?colors[job.who]:'#c13a37';
+    const dim=active&&active.dorm!==id;
+    const attr=job?'data-trip="'+job.who+'-'+job.k+'"':'data-dorm="'+d+'"';
+    tags+=`<g ${attr} opacity="${dim?.48:1}"><title>${name} · ${!s.demand[d]?'无需送水':job?job.t.finish.toFixed(2)+' 分钟':res.reasons[d]}</title>`;
+    if(wide){
+      const b=Atlas.byId[id],[cx,cy]=[b.x,b.z],r2=px(8.4,18.2);
+      const y0=(id==='STB'||id==='JYB')?cy-3:cy;
+      tags+=dot(x,y,Math.min(r/2,5.2),tone);
+      tags+=dot(cx,y0,r2,tone,'stroke="#fff" stroke-width="'+r2*.15+'"');
+      tags+=text(cx,y0+r2*.45,id==='BY'?'博':id.slice(-1),r2*1.4,'white');
+    }else{
+      const [cx,cy]=localLabels[id];
+      tags+=dot(x,y,r*1.05,'#fff','stroke="'+tone+'" stroke-width="'+r*.5+'"');
+      tags+=text(cx,cy,name,px(15,65),s.demand[d]?'#213b39':'#84918c','paint-order="stroke" stroke="#fcfbf5" stroke-width="6"');
+    }
+    tags+='</g>';
+  }
+  for(const [p,{id,name}] of map.depots.entries()){
+    const [x,y]=nodes[id],n=s.stock[p],tone=n?'#006b58':'#778984';
+    const size=px(13.5,wide?32:57);
+    let [cx,cy]=wide?({north:[533,930],south:[211,1471],east:[761,642],qin:[1162,643]})[id]:({Q:[1588,847],E:[228,834],P:[855,964]})[id];
+    const label=wide&&zoom<1.65?name.slice(0,2)+' '+n:name+' '+n;
+    const wd=size*((wide&&zoom<1.65?2:4)+2.55+n.toString().length*.48);
+    if(wide&&id==='east')cx=746;
+    body+=line([x,y],[cx,cy],tone,px(1.65,wide?4:9));
+    tags+=`<g data-depot="${p}"><title>${name} · ${n} 箱</title>`;
+    tags+=dot(x,y,px(7,wide?9:30),tone,'stroke="white" stroke-width="'+size*.17+'"');
+    tags+=rect(cx-wd/2,cy-size*.92,wd,size*1.84,tone,size*.58);
+    tags+=`<path fill="white" d="M0 -7Q-5 -1 -5 1A5 5 0 0 0 5 1Q5 -1 0 -7" transform="translate(${cx-wd/2+size*.88} ${cy}) scale(${size/13})"/>`;
+    tags+=text(cx+size*.52,cy+size*.36,label,size,'white')+'</g>';
+  }
+  if(active){
+    const [x,y]=nodes[active.dorm],r=px(15,wide?29:58);
+    body+=dot(x,y,r,'white','fill-opacity=".6" stroke="'+colors[focus.i]+'" stroke-width="'+r*.18+'"');
+  }
+  let hits='';
+  for(const e of map.edges){
+    const [a,b]=pos(e),sz=Math.min(Math.max(roadwidth(e),ratio*20),wide?26:92);
+    hits+=`<g data-road="${e.id}"><title>${blocked.has(e.id)?'重开':'封闭'}${e.name}</title>`+line(a,b,'transparent',sz)+'</g>';
+  }
+  return `<svg aria-label="配送示意图，点道路切换封闭状态" viewBox="${bx} ${by} ${width} ${height}" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round"><g pointer-events="none">${body}</g>${hits}${tags}${crosses}</svg>`;
+}
+// 全校单趟取景，以本趟经过的节点为边界，留下食堂标签和路口的空间。
+draw.fitTrip=function(s,f,w,h){
+  const view={zoom:1,dx:0,dy:0};
+  if(!f||!s.wide||!w||!h)return view;
+  const t=s.cases[s.method].routes[f.i][f.k];
+  const pts=t.path.map(id=>s.map.nodes[id]);
+  const x=pts.map(p=>p[0]),y=pts.map(p=>p[1]);
+  const l=Math.min(...x),r=Math.max(...x),top=Math.min(...y),bottom=Math.max(...y);
+  const zoom=Math.max(1,Math.min(5,Math.max(1270/w,1450/h)/Math.max((r-l+335)/w,(bottom-top+185)/h)));
+  if(zoom>1.1)return {zoom,dx:(l+r)/2-673,dy:(top+bottom)/2-931};
+  return view;
+};
+root.PlanMap=draw;
+})(globalThis);
+
+</script>
+<script>
+(function(){
+'use strict';
+const {create,update,encode,mins,csv,rider,roads,colors}=Planning;
+const $=id=>document.getElementById(id);
+const active=b=>' aria-pressed="'+Boolean(b)+'"';
+const ui={tab:'plan',page:'riders',trip:null,view:{zoom:1,dx:0,dy:0}};
+let s=update(create(location.hash)),timer,frame,lastHash=location.hash;
+const alternatives=Object.create(null);
+const status=(r)=>!s.total?'无需求':r.last==null?'未送齐':mins(r.last);
+function toast(label){
+  $('toast').textContent=label;$('toast').hidden=false;
+  clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2400);
+}
+function namesOfRoads(){
+  const set=new Map();
+  return s.map.edges.map(e=>{
+    const i=(set.get(e.name)||0)+1;
+    set.set(e.name,i);
+    return s.wide?e.name+' · '+i:e.name;
+  });
+}
+function inputs(){
+  const all=s.total===s.demand.length;
+  const previous=$('inputs').querySelector('.demands')?.scrollTop||0;
+  const roadNames=namesOfRoads();
+  const roadOptions=s.map.edges.map(({id},i)=>`<option value="${id}">${s.closed.includes(id)?'重开':'封闭'}　${roadNames[i]}</option>`).join('');
+  const balance=s.available-s.total;
+  const cap=i=>s.wide?s.limit:12-s.available+s.stock[i];
+  $('inputs').innerHTML=`<div class="sectionHead"><h2>配送条件</h2><span class="live">自动计算</span></div>
+  <section><h3>备水量 <small class="${balance<0?'warning':''}">${s.available} 箱${balance<0?' · 缺 '+(-balance)+' 箱':''}</small></h3>
+  ${s.map.depots.map((p,i)=>`<div class="stock"><label for="stock${i}">${p.name}</label>
+    <div class="stepper"><button aria-label="减少${p.name}库存" data-change="${i}" data-step="-1" ${s.stock[i]===0?'disabled':''}>−</button><input id="stock${i}" type="number" data-stock="${i}" value="${s.stock[i]}" min="0" max="${cap(i)}" step="1" inputmode="numeric"><button aria-label="增加${p.name}库存" data-change="${i}" data-step="1" ${s.stock[i]===cap(i)?'disabled':''}>＋</button></div>
+    </div>`).join('')}
+  <div class="presets">${[s.wide?'北区集中':'西口集中',s.wide?'近似均分':'均分',s.wide?'按区备货':'推荐备货'].map((label,i)=>`<button data-stockmode="${i}" title="应用 ${s.wide?26:6} 箱示例库存">${label}</button>`).join('')}</div>
+  </section>
+  <section><h3>需要送水 <small>${s.total} 处</small><button class="link" data-action="demand">${all?'清空':'全选'}</button></h3>
+  <div class="demands">${s.map.dorms.map((item,i)=>`<button data-dorm="${i}"${active(s.demand[i])}>${item.name}</button>`).join('')}</div>
+  </section>
+  <section class="roads"><h3>道路封闭 <small>${s.closed.length} 段</small><button class="link" data-action="open" ${s.closed.length?'':'disabled'}>全部重开</button></h3>
+  <label for="road" class="hint">点地图上的路段封闭，再点重开</label>
+  <select id="road"><option value="">按路名选择</option>${roadOptions}</select>
+  <div class="closures">${s.closed.map(id=>{
+    const i=s.map.edges.findIndex(e=>e.id===id);
+    return `<button title="点击重开" data-road="${id}">${roadNames[i]} <b>×</b></button>`;
+  }).join('')}</div>
+  <select id="case"><option value="">切换封路示例</option>${s.presets.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('')}</select></section>`;
+  const demands=$('inputs').querySelector('.demands');
+  if(demands)demands.scrollTop=previous;
+}
+function compare(){
+  const [a,b]=s.results;
+  const diff=a.last-b.last;
+  const matched=s.total&&!a.missed.length&&!b.missed.length;
+  const benefit=matched?(Math.abs(diff)<.005?'两种方案同时送齐':'统筹比就近提前 '+mins(diff)+' 分钟'):s.total?'未送齐，先看漏送原因':'请先选择交接点';
+  $('comparison').innerHTML=`<div class="sectionHead"><h2>送齐用时 <small>点选方案</small></h2><b class="${matched?'good':'warning'}">${benefit}</b></div><div class="compare${s.manual?' trio':''}">
+    ${s.results.map((o,i)=>`<button data-method="${i}"${active(i===s.method)}>
+      <span>${['就近派单','统筹分工','人工模拟'][i]}</span><strong>${status(o)}${o.last==null?'':'<small> 分</small>'}</strong>
+      <i><u style="width:${matched?100*o.last/Math.max(...s.results.map(res=>res.last)):0}%"></u></i>
+    </button>`).join('')}</div>`;
+}
+function header(){
+  document.querySelectorAll('[data-scope]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===s.scope)));
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===ui.tab)));
+  document.body.dataset.tab=ui.tab;
+  document.body.dataset.scope=s.scope;
+  $('mapTitle').textContent=s.wide?'良乡校区 · 6 名骑手':'勤园与甘棠园 · 2 名骑手';
+}
+function map(){
+  const board=$('map');
+  board.innerHTML=PlanMap(s,ui.trip,board.clientWidth,board.clientHeight,ui.view);
+  const f=ui.trip;
+  $('mapInfo').innerHTML=f?`<button class="focusTag" data-action="unfocus" style="--ink:${colors[f.i]}">${rider(s,f.i)} · 第 ${f.k+1} 趟 <span>虚线空车，实线载水</span> <b>×</b></button>`:'';
+}
+function detail(t){
+  const from=t.path[0],dep=t.depot;
+  return `<div class="detail">
+    <div><b>出发</b> ${mins(t.start)} 分 · ${s.names[from]}</div>
+    ${t.pickupIndex?'<p>空车经 '+roads(s,t.path.slice(0,t.pickupIndex+1))+'</p>':''}
+    <div><b>取水</b> ${mins(t.pickup)} 分抵达${s.names[dep]}</div>
+    <p>载水经 ${roads(s,t.path.slice(t.pickupIndex))}</p>
+    <div><b>送达</b> ${mins(t.finish)} 分 · 共 ${t.meters.toFixed(1)} 米</div>
+    <button class="toMap" data-action="map">在地图上查看本趟 ↑</button>
+  </div>`;
+}
+function byRider(r){
+  return `<div class="desc"><span>取水点 → 交接点</span><span>交接时间（分）</span></div>`+r.routes.map((line,i)=>{
+    const end=line[line.length-1];
+    return `<section class="rider" style="--ink:${colors[i]}">
+       <h3><span class="riderName">${rider(s,i)}</span><small>从${s.names[s.starts[i]]}出发</small><em>${end?line.length+' 趟':'待命'}</em></h3>
+       ${line.map((t,k)=>{
+        const sel=ui.trip?.i===i&&ui.trip.k===k;
+        return `<button class="task" data-trip="${i}-${k}"${active(sel)}><span class="step">${k+1}</span>
+         <span class="from">${s.names[t.depot]}</span><span class="arr">→</span><b>${s.names[t.dorm]}</b>
+         <strong>${mins(t.finish)}</strong></button>`+(sel?detail(t):'');
+       }).join('')}
+    </section>`;
+  }).join('');
+}
+function byDorm(r){
+  return `<table><thead><tr><th>交接点</th><th>就近（分）</th><th>统筹（分）</th>${s.manual?'<th>人工（分）</th>':''}</tr></thead><tbody>
+   ${s.map.dorms.map(({name,id},d)=>{
+     const job=r.byDorm[id];
+     return `<tr><th>${job?`<button data-trip="${job.who}-${job.k}" style="color:${colors[job.who]}">${name}</button>`:name}</th>${s.results.map((o,i)=>`<td class="${s.method===i?'picked':''}">${s.demand[d]?o.reasons[d]||mins(o.times[d]):'—'}</td>`).join('')}</tr>`;
+   }).join('')}</tbody></table>`;
+}
+function plan(){
+  const r=s.cases[s.method],complete=s.total&&!r.missed.length;
+  const missing=r.missed.map(id=>s.names[id]+'（'+r.reasons[s.map.dorms.findIndex(d=>d.id===id)]+'）');
+  const message=!s.total?'勾选交接点开始规划':complete?'全部送齐':'有 '+r.missed.length+' 处未送达';
+  const prior=$('list')?.scrollTop||0;
+  const which=['就近','统筹','人工模拟'][s.method];
+  $('plan').innerHTML=`<div class="overview ${complete?'':'partial'}"><div class="sectionHead"><h2>${which}计划</h2><span>${message}</span></div>
+    <div class="stats"><div><strong>${s.total-r.missed.length}<small> / ${s.total}</small></strong>送达点数</div>
+    <div><strong>${r.meters.toFixed(0)}<small> 米</small></strong>总行程</div></div></div>
+  <div class="switch tabs"><button data-page="riders"${active(ui.page==='riders')}>骑手分工</button><button data-page="sites"${active(ui.page==='sites')}>逐点对照</button></div>
+  <div id="list">
+    ${missing.length?`<div class="missing"><b>未送达</b>　${missing.join('、')}</div>`:''}
+    ${ui.page==='riders'?byRider(r):byDorm(r)}
+    <p class="hint">${ui.page==='riders'?'每趟一箱，点选任一趟查看路线。':'点击交接点查看本趟路线。'}${s.wide&&s.method?'全校统筹仅作改进，未证明全局最优。':''}</p>
+  </div>`;
+  if(ui.trip){
+    const btn=$('list').querySelector('button[aria-pressed="true"]');
+    if(btn){
+      const box=$('list');box.scrollTop=prior;
+      const a=btn.getBoundingClientRect(),b=box.getBoundingClientRect();
+      if(a.top<b.top||a.bottom>b.bottom-135)box.scrollTop+=a.top-b.top-36;
+    }
+  }
+}
+function link(){
+  const hash=encode(s);lastHash=hash;
+  if(location.hash!==hash){
+    try{history.replaceState(null,'',hash)}
+    catch(_){location.replace(hash)}
+  }
+}
+function render(recalc=true){
+  if(recalc){if(ui.trip)resetView();ui.trip=null;update(s);inputs()}
+  header();compare();plan();map();link();
+}
+function resetView(){ui.view={zoom:1,dx:0,dy:0}}
+function zoom(by,x=0,y=0){
+  const v=ui.view;
+  const prev=v.zoom;v.zoom=Math.max(1,Math.min(s.wide?7:4,v.zoom*by));
+  if(v.zoom===1)resetView();
+  else{
+    v.dx+=x*v.ratio*(1-prev/v.zoom);
+    v.dy+=y*v.ratio*(1-prev/v.zoom);
+  }
+  map();
+}
+function focus(i,k){
+  const chosen=ui.trip&&ui.trip.i===i&&ui.trip.k===k;
+  ui.trip=chosen?null:{i,k};
+  ui.page='riders';ui.tab='plan';
+  ui.view=PlanMap.fitTrip(s,ui.trip,$('map').clientWidth,$('map').clientHeight);
+  header();plan();map();
+}
+function closeRoad(id){
+  const i=s.closed.indexOf(id);
+  if(i<0)s.closed.push(id);else s.closed.splice(i,1);
+  toast((i<0?'已封闭':'已重开')+' · '+s.map.edges.find(e=>e.id===id).name);
+  render();
+}
+function play(){
+  if(!s.total){toast('请先选择交接点');return}
+  if(location.protocol==='blob:'){
+    if(window.parent&&window.parent!==window){
+      window.parent.postMessage({kind:'zhiyuan-plan',hash:encode(s)},'*');
+      return;
+    }
+    if(!window.opener||window.opener.closed){toast('请从三维演示重新打开规划器');return}
+    window.opener.postMessage({kind:'zhiyuan-plan',hash:encode(s)},'*');
+    window.opener.focus();
+    setTimeout(()=>window.close(),100);
+  }else{
+    const dev=location.pathname.endsWith('/planner/index.html');
+    const entry=dev?'../智援_良乡全校.html':location.protocol==='file:'?'智援_良乡全校.html':'./index.html';
+    location.assign(entry+encode(s));
+  }
+}
+function save(){
+  const url=URL.createObjectURL(new Blob([csv(s)],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.download='智援_'+(s.wide?'全校':'六栋楼')+'_'+(['就近','统筹','人工模拟'][s.method])+'配送计划.csv';
+  a.href=url;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+  toast('已生成 CSV 计划表');
+}
+function adjust(i,value){
+  const upper=s.wide?s.limit:12-s.available+s.stock[i];
+  if(!Number.isSafeInteger(value)||value>upper||value<0){
+    $('stock'+i).value=s.stock[i];toast(!s.wide&&value>upper?'六栋楼备水合计最多 12 箱':'请输入 0 至 '+upper+' 的整数');return;
+  }
+  s.stock[i]=value;render();
+}
+let moved=false;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-road],[data-trip],[data-depot],[data-dorm]');
+  if(!b||b.disabled)return;
+  if(moved&&$('map').contains(b))return;
+  const d=b.dataset;
+  if(d.scope){
+    if(d.scope===s.scope)return;
+    $('toast').hidden=true;clearTimeout(timer);alternatives[s.scope]=s;
+    s=alternatives[d.scope]||create('#scope='+d.scope);ui.page='riders';resetView();render();return;
+  }
+  if(d.tab){ui.tab=d.tab;header();return}
+  if(d.page){ui.page=d.page;plan();return}
+  if(d.method!=null){s.method=+d.method;if(ui.trip)resetView();ui.trip=null;ui.tab='plan';render(false);return}
+  if(d.change!=null){adjust(+d.change,s.stock[+d.change]+Number(d.step));return}
+  if(d.stockmode!=null){
+    const n=+d.stockmode;
+    s.stock=n===2?s.base.slice():n===1?(s.wide?[7,7,6,6]:[2,2,2]):s.wide?[26,0,0,0]:[0,0,6];
+    render();toast('已应用 '+s.available+' 箱备货示例');return;
+  }
+  if(d.dorm!=null){s.demand[+d.dorm]^=1;render();return}
+  if(d.depot!=null){
+    ui.tab='conditions';header();const el=$('stock'+d.depot);el.focus();el.select();return;
+  }
+  if(d.trip){
+    const fromMap=$('map').contains(b);
+    focus(...d.trip.split('-').map(Number));
+    if(ui.trip&&fromMap&&window.innerWidth<=960)$('list').querySelector('.task[aria-pressed=true]')?.scrollIntoView({block:'center'});
+    return;
+  }
+  if(d.road){closeRoad(d.road);return}
+  switch(d.action){
+    case 'map':$('cartography').scrollIntoView({block:'center'});return;
+    case 'fit': resetView();map();return;
+    case 'plus': zoom(1.4);return;
+    case 'minus': zoom(1/1.4);return;
+    case 'open':s.closed=[];render();return;
+    case 'demand':s.demand.fill(Number(s.total!==s.demand.length));render();return;
+    case 'reset':s=create('#scope='+s.scope);resetView();ui.page='riders';render();toast('已恢复当前范围的示例');return;
+    case 'export':save();return;
+    case 'play':play();return;
+    case 'unfocus':ui.trip=null;resetView();plan();map();return;
+    case 'rules':$('rules').showModal();return;
+    case 'dismiss':$('rules').close();return;
+  }
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.stock!=null){
+    const i=+el.dataset.stock;
+    if(el.value===''){el.value=s.stock[i];return}
+    adjust(i,Number(el.value));return;
+  }
+  if(el.id==='road'&&el.value)closeRoad(el.value);
+  if(el.id==='case'&&el.value!==''){s.closed=s.presets[+el.value].closed.slice();render()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.dataset.stock!=null)e.target.blur();
+  else if(e.key==='Escape'&&ui.trip&&!$('rules').open){ui.trip=null;resetView();plan();map()}
+});
+window.addEventListener('hashchange',()=>{
+  if(location.hash===lastHash)return;
+  s=create(location.hash);resetView();render();
+});
+const board=$('map');
+let drag;
+board.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  moved=false;
+  if(ui.view.zoom>1)drag={x:e.clientX,y:e.clientY,dx:ui.view.dx,dy:ui.view.dy};
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const v=ui.view,x=e.clientX-drag.x,y=e.clientY-drag.y;
+  if(!moved&&Math.hypot(x,y)<5)return;
+  if(!moved){board.setPointerCapture(e.pointerId);moved=true}
+  const capX=(s.wide?510:1010)*(1-1/v.zoom),capY=(s.wide?725:650)*(1-1/v.zoom);
+  v.dx=Math.max(-capX,Math.min(capX,drag.dx-v.ratio*x));
+  v.dy=Math.max(-capY,Math.min(capY,drag.dy-v.ratio*y));
+  cancelAnimationFrame(frame);frame=requestAnimationFrame(map);
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(event,()=>{drag=null});
+board.addEventListener('wheel',e=>{
+  if(e.ctrlKey)return;
+  if(window.innerWidth<960&&ui.view.zoom===1)return;
+  e.preventDefault();const rect=board.getBoundingClientRect();
+  zoom(e.deltaY<0?1.22:1/1.22,e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2);
+},{passive:false});
+new ResizeObserver(()=>map()).observe(board);
+render(false);inputs();
+document.body.dataset.ready='true';
+})();
+
+</script>
+</body>
+</html>
