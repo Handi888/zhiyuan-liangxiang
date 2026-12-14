@@ -113,11 +113,11 @@ dialog h2{font-size:1.38em}
 #error{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:2em;width:90%;max-width:37em;animation:waitToShow 1.5s}
 #error p{margin:.8em 0}#error strong{font-size:1.4em}
 @keyframes waitToShow{0%,90%{opacity:0}100%{opacity:1}}
-#content .parts{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em;margin-bottom:1.2em}
+#content .parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin-bottom:1.2em}
 #content .parts button{font-size:.88em;background:#edf3f8;color:#173853;margin:0;padding:.75em .6em;text-align:left}
 #content .parts button.choice,#content .parts button:hover{background:#0e4268!important;color:white}
 .parts small{display:block;margin-top:.22em;opacity:.84}
-@media(max-width:740px){#content .parts{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){#content .parts{grid-template-columns:1fr;gap:.32em}#content .parts button{display:flex;justify-content:space-between;align-items:center;padding:.55em .75em}#content .parts small{margin:0}}
 dialog:not([open]){display:none}
 dialog.desk{width:98vw;max-width:none;height:96vh;max-height:96vh;overflow:hidden}
 dialog.desk header{height:48px;padding:0 1em;font-size:14px}
@@ -244,7 +244,7 @@ THE SOFTWARE.
 <script defer src="assets/planet-a1719eec2a.js"></script>
 <script defer src="assets/scenes-e87db1bb82.js"></script>
 <script defer src="assets/dispatch-81b24a5db0.js"></script>
-<script defer src="assets/play-586d92569c.js"></script>
+<script defer src="assets/play-7f58248fa2.js"></script>
 </head>
 <body data-scene="-2">
 <main>

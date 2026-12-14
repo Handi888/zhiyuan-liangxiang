@@ -113,11 +113,11 @@ dialog h2{font-size:1.38em}
 #error{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:2em;width:90%;max-width:37em;animation:waitToShow 1.5s}
 #error p{margin:.8em 0}#error strong{font-size:1.4em}
 @keyframes waitToShow{0%,90%{opacity:0}100%{opacity:1}}
-#content .parts{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em;margin-bottom:1.2em}
+#content .parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin-bottom:1.2em}
 #content .parts button{font-size:.88em;background:#edf3f8;color:#173853;margin:0;padding:.75em .6em;text-align:left}
 #content .parts button.choice,#content .parts button:hover{background:#0e4268!important;color:white}
 .parts small{display:block;margin-top:.22em;opacity:.84}
-@media(max-width:740px){#content .parts{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){#content .parts{grid-template-columns:1fr;gap:.32em}#content .parts button{display:flex;justify-content:space-between;align-items:center;padding:.55em .75em}#content .parts small{margin:0}}
 dialog:not([open]){display:none}
 dialog.desk{width:98vw;max-width:none;height:96vh;max-height:96vh;overflow:hidden}
 dialog.desk header{height:48px;padding:0 1em;font-size:14px}
@@ -10373,11 +10373,11 @@ globalThis.makeCaptions=function(s,film){
       document.querySelector('[data-act="play"]').textContent=s.playing?'暂停':s.minute>=s.total()?'重播':'播放';
     }
   }
-  const parts=[[1,8,'发现问题'],[9,12,'设计对照'],[13,17,'验证方案'],[18,23,'全校推演']];
+  const parts=[[1,9,'发现问题'],[10,16,'对比方案'],[17,23,'全校验证']];
   const overview=()=>'<div class="parts">'+parts.map(([a,b,name],i)=>
     button('to'+Story.keys[a-1],'第 '+(i+1)+' 位　'+name+'<small>第 '+String(a).padStart(2,'0')+'–'+String(b).padStart(2,'0')+' 镜</small>',Story.idx(s.step)+1>=a&&Story.idx(s.step)<b)).join('')+
     '</div><div class="book">'+shots.map(([name],i)=>button('to'+Story.keys[i],'<b>'+String(i+1).padStart(2,'0')+'</b> '+name)).join('')+'</div>';
-  const help=()=>'<h3>放映</h3><p>空格或 → 前进，← 回退，A 自动连播，P 暂停画面与配乐，M 静音，F 全屏（也可试 F11），R 从头开始。O 打开分镜或选择四人分段，N 显示讲者备注，D 查看记录，Esc 关闭弹窗。</p>'+
+  const help=()=>'<h3>放映</h3><p>空格或 → 前进，← 回退，A 自动连播，P 暂停画面与配乐，M 静音，F 全屏（也可试 F11），R 从头开始。O 打开分镜或选择三人分段，N 显示讲者备注，D 查看记录，Esc 关闭弹窗。</p>'+
     (s.flat?'<h3>二维兼容模式</h3><p>保留 23 镜、配乐、封路和路线计算，三维镜头改用关键画面。拖动或滚轮调整地图，点路段封路。按 L 打开规划器，选「三维回放」会自动用二维地图演示。刷新网页可重新检测三维支持。</p>'+button('sources','资料')+button('data','实验记录')+button('overview','分镜目录'):
     '<p>三维画面卡顿时，按 B 切换为二维兼容模式。刷新网页可恢复自动检测。</p>'+
     '<h3>配送规划器</h3><p>按 L 打开独立工具。先选楼栋、改库存，再点路封闭。用「三维回放」把路线带回演示。第 7 镜自动穿楼，选「复位」看全校。</p><h3>近看地球和单车</h3><p>第 5、6 镜按 G 探索地球，拖动旋转，滚轮缩放。再按 G 返回。第 8 镜可拖动观察车身或滚轮放大。</p>'+
